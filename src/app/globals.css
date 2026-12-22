@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-red: #7f1d1d;
+  --color-brand-red-deep: #5a1010;
+  --color-brand-orange: #ea580c;
+  --color-brand-orange-soft: #ffedd5;
+  --color-brand-cream: #fff9f4;
+  --font-sans: var(--font-sinhala), var(--font-latin), system-ui, sans-serif;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+}
+
+:root {
+  --background: #fff9f4;
+  --foreground: #231210;
+  --card: #ffffff;
+  --card-foreground: #231210;
+  --popover: #ffffff;
+  --popover-foreground: #231210;
+  --primary: #7f1d1d;
+  --primary-foreground: #ffffff;
+  --secondary: #ffedd5;
+  --secondary-foreground: #7c2d12;
+  --muted: #f7ece3;
+  --muted-foreground: #6b4e46;
+  --accent: #ea580c;
+  --accent-foreground: #ffffff;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #eedcd0;
+  --input: #e5cfc1;
+  --ring: #ea580c;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sinhala), var(--font-latin), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Subtle warm dot grid accent for modernistic hero framing */
+.hero-dot-grid {
+  background-image: radial-gradient(rgba(127, 29, 29, 0.14) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
+/* Soft glass surface for floating hero chips */
+.glass-chip {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}

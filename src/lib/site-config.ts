@@ -1,0 +1,30 @@
+export const SITE_CONFIG = {
+  brandName: "Logical Maths",
+  brandTagline: "with Akila Wimalaweera",
+  teacherName: "Akila Wimalaweera",
+  teacherTitle: "B.Sc. (Hons) Mathematics · O/L ගණිත ආචාර්ය",
+  teacherBio:
+    "වසර 10කට වැඩි ඉගැන්වීමේ පළපුරුද්දක් සමඟ, සාමාන්‍ය පෙළ ගණිතය සරලව, තර්කානුකූලව හා විභාග ඉලක්ක කරගනිමින් උගන්වනු ලබයි. දුර්වල සිසුන් පවා විශිෂ්ට A සාමාර්ථයකට ගෙන යාම අපගේ අරමුණයි.",
+  teacherHighlights: [
+    { value: "10+", label: "වසර පළපුරුද්ද" },
+    { value: "3,500+", label: "සිසුන් පිරිස" },
+    { value: "A+", label: "විභාග ඉලක්කය" },
+  ],
+  hero: {
+    badge: "සම්පූර්ණ සිංහල මාධ්‍ය O/L ගණිතය",
+    headlineStart: "Logical Maths",
+    headlineHighlight: "with Akila Wimalaweera",
+    description:
+      "දුරකථනයෙන්ම ඕනෑම වේලාවක, ඕනෑම තැනක සිට O/L ගණිත පාඩම් නොමිලේ ඉගෙන ගන්න.",
+  },
+  contact: {
+    phone: "+94 75 838 6225",
+    phoneHref: "tel:+94758386225",
+    whatsapp: "https://wa.me/94758386225",
+    email: "info@akilawimalaweera.com",
+    location: "Methwin - Matale",
+    hours: "දිනපතා පෙ.ව. 8.00 – ප.ව. 5.00",
+    youtube: "https://www.youtube.com/@AkilaWimalaweera",
+    facebook: "https://www.facebook.com/profile.php?id=61575822720257",
+  },
+};
