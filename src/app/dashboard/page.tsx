@@ -1,16 +1,24 @@
 import { redirect } from "next/navigation";
 import { StudentDashboardClient } from "@/components/student-dashboard-client";
-import { DEMO_LESSONS, DEMO_UNITS } from "@/lib/demo-data";
+import {
+  DEMO_CLASS_TEST_MARKS,
+  DEMO_LESSONS,
+  DEMO_UNITS,
+} from "@/lib/demo-data";
+import { fetchYouTubeChannelVideos } from "@/lib/youtube-feed";
 import {
   createSupabaseServerClient,
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
-import type { Lesson, Profile, Unit } from "@/lib/types";
+import type { ClassTestMark, Lesson, Profile, Unit } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
+  const youtubeFeedPromise = fetchYouTubeChannelVideos(15);
+
   if (!isSupabaseServerConfigured()) {
+    const { videos, isLiveFeed } = await youtubeFeedPromise;
     const demoProfile: Profile = {
       id: "demo-student",
       full_name: "ආදර්ශ ශිෂ්‍යයා",
@@ -26,6 +34,9 @@ export default async function DashboardPage() {
         profile={demoProfile}
         units={DEMO_UNITS}
         lessons={DEMO_LESSONS}
+        youtubeVideos={videos}
+        isLiveYouTubeFeed={isLiveFeed}
+        classTestMarks={DEMO_CLASS_TEST_MARKS}
         initialCompletedIds={["demo-q1"]}
         isDemoMode={true}
       />
@@ -45,11 +56,37 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const { data: profileData } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  const [
+    { data: profileData },
+    { data: unitsData },
+    { data: lessonsData },
+    { data: progressData },
+    marksResult,
+    youtubeResult,
+  ] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).single(),
+    supabase
+      .from("units")
+      .select("*")
+      .eq("is_published", true)
+      .order("grade", { ascending: false })
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("lessons")
+      .select("*")
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("lesson_progress")
+      .select("lesson_id")
+      .eq("user_id", user.id),
+    supabase
+      .from("class_test_marks")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("test_date", { ascending: true }),
+    youtubeFeedPromise,
+  ]);
 
   const profile: Profile = (profileData as Profile) ?? {
     id: user.id,
@@ -61,32 +98,20 @@ export default async function DashboardPage() {
     created_at: new Date().toISOString(),
   };
 
-  const [{ data: unitsData }, { data: lessonsData }, { data: progressData }] =
-    await Promise.all([
-      supabase
-        .from("units")
-        .select("*")
-        .eq("is_published", true)
-        .order("grade", { ascending: false })
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("lessons")
-        .select("*")
-        .eq("is_published", true)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("lesson_progress")
-        .select("lesson_id")
-        .eq("user_id", user.id),
-    ]);
-
   const completedIds = (progressData ?? []).map((p) => p.lesson_id as string);
+  const classTestMarks =
+    !marksResult.error && marksResult.data && marksResult.data.length > 0
+      ? (marksResult.data as ClassTestMark[])
+      : DEMO_CLASS_TEST_MARKS;
 
   return (
     <StudentDashboardClient
       profile={profile}
       units={(unitsData ?? []) as Unit[]}
       lessons={(lessonsData ?? []) as Lesson[]}
+      youtubeVideos={youtubeResult.videos}
+      isLiveYouTubeFeed={youtubeResult.isLiveFeed}
+      classTestMarks={classTestMarks}
       initialCompletedIds={completedIds}
       isDemoMode={false}
     />

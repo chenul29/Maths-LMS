@@ -87,3 +87,24 @@ export interface McqQuestion {
 export interface LivePaperWithCount extends LivePaper {
   question_count: number;
 }
+
+export interface YouTubeChannelVideo {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  thumbnail: string;
+  published_at: string;
+  topic: string;
+}
+
+export interface ClassTestMark {
+  id: string;
+  test_name_si: string;
+  topic_si: string;
+  test_date: string; // YYYY-MM-DD
+  marks: number;
+  max_marks: number;
+  class_average: number | null;
+  remark_si: string | null;
+}

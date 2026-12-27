@@ -1,4 +1,11 @@
-import type { Lesson, LivePaper, McqQuestion, Paper, Unit } from "./types";
+import type {
+  ClassTestMark,
+  Lesson,
+  LivePaper,
+  McqQuestion,
+  Paper,
+  Unit,
+} from "./types";
 
 /**
  * Realistic Sinhala demo data shown before Supabase is connected
@@ -392,5 +399,68 @@ export const DEMO_MCQ_QUESTIONS: McqQuestion[] = [
     explanation_si: "250 × 20 / 100 = 50",
     sort_order: 2,
     created_at: "2026-11-20T10:02:00Z",
+  },
+];
+
+export const DEMO_CLASS_TEST_MARKS: ClassTestMark[] = [
+  {
+    id: "ct-1",
+    test_name_si: "පන්ති පරීක්ෂණය 01",
+    topic_si: "වීජීය ප්‍රකාශන හා සාධක",
+    test_date: "2026-08-18",
+    marks: 62,
+    max_marks: 100,
+    class_average: 58,
+    remark_si: "හොඳ ආරම්භයක්. සාධක වෙන් කිරීම තවත් පුහුණු වන්න.",
+  },
+  {
+    id: "ct-2",
+    test_name_si: "පන්ති පරීක්ෂණය 02",
+    topic_si: "සමාන්තරාස්‍ර හා ජ්‍යාමිතිය",
+    test_date: "2026-09-12",
+    marks: 71,
+    max_marks: 100,
+    class_average: 61,
+    remark_si: "හොඳ ප්‍රගතියක්! ඔප්පු කිරීම් පැහැදිලියි.",
+  },
+  {
+    id: "ct-3",
+    test_name_si: "පන්ති පරීක්ෂණය 03",
+    topic_si: "ප්‍රස්ථාර සහ වර්ගජ ශ්‍රිත",
+    test_date: "2026-10-08",
+    marks: 68,
+    max_marks: 100,
+    class_average: 60,
+    remark_si: "ප්‍රස්ථාර පරිමාණය හා ලක්ෂ්‍ය සලකුණු කිරීම ගැන සැලකිලිමත් වන්න.",
+  },
+  {
+    id: "ct-4",
+    test_name_si: "පන්ති පරීක්ෂණය 04",
+    topic_si: "ත්‍රිකෝණමිතිය",
+    test_date: "2026-11-02",
+    marks: 79,
+    max_marks: 100,
+    class_average: 63,
+    remark_si: "විශිෂ්ටයි! A සාමාර්ථයට ඉතා ආසන්නයි.",
+  },
+  {
+    id: "ct-5",
+    test_name_si: "පන්ති පරීක්ෂණය 05",
+    topic_si: "සම්භාවිතාව හා කුලක",
+    test_date: "2026-11-28",
+    marks: 84,
+    max_marks: 100,
+    class_average: 66,
+    remark_si: "අති විශිෂ්ටයි! මෙම මට්ටම දිගටම පවත්වා ගන්න.",
+  },
+  {
+    id: "ct-6",
+    test_name_si: "වාර පෙරහුරු පත්‍රය",
+    topic_si: "O/L I හා II කොටස සම්පූර්ණ",
+    test_date: "2026-12-19",
+    marks: 88,
+    max_marks: 100,
+    class_average: 68,
+    remark_si: "ඉතා විශිෂ්ට ප්‍රගතියක් — A+ ඉලක්කය වෙත!",
   },
 ];
