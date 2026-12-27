@@ -57,6 +57,8 @@ export interface Paper {
   year: string | null;
   file_url: string;
   answer_url: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
   is_published: boolean;
   created_at: string;
 }
