@@ -74,6 +74,27 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- Ensure authenticated users can insert their own student profile row (blocks role escalation)
+drop policy if exists "Users can insert own profile" on public.profiles;
+create policy "Users can insert own profile"
+  on public.profiles for insert
+  with check ((auth.uid() = id and role = 'student') or public.is_admin());
+
+-- Backfill existing auth.users missing from public.profiles
+insert into public.profiles (id, full_name, mobile_number, ol_year, role)
+select
+  u.id,
+  coalesce(u.raw_user_meta_data ->> 'full_name', 'ශිෂ්‍යයා'),
+  coalesce(u.raw_user_meta_data ->> 'mobile_number', u.email),
+  case
+    when (u.raw_user_meta_data ->> 'ol_year') in ('2026', '2027', '2028')
+      then u.raw_user_meta_data ->> 'ol_year'
+    else '2026'
+  end,
+  'student'
+from auth.users u
+on conflict (id) do nothing;
+
 -- Backfill existing students from public.profiles
 insert into public.students (id, full_name, mobile_number, ol_year, is_active, created_at)
 select id, full_name, mobile_number, ol_year, is_active, created_at

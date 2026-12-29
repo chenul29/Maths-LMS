@@ -93,17 +93,38 @@ export default function RegisterPage() {
       }
 
       if (data.user && data.session) {
-        // Save student account into the dedicated `students` table
-        await supabase.from("students").upsert(
-          {
-            id: data.user.id,
-            full_name: fullName.trim(),
-            mobile_number: normalizedMobile,
-            ol_year: olYear,
-            is_active: true,
-          },
-          { onConflict: "id" }
-        );
+        const studentRecord = {
+          id: data.user.id,
+          full_name: fullName.trim(),
+          mobile_number: normalizedMobile,
+          ol_year: olYear,
+          is_active: true,
+        };
+
+        // Save student account into both `profiles` and `students` tables
+        const [profileRes, studentRes] = await Promise.all([
+          supabase
+            .from("profiles")
+            .upsert(
+              { ...studentRecord, role: "student" },
+              { onConflict: "id" }
+            ),
+          supabase
+            .from("students")
+            .upsert(studentRecord, { onConflict: "id" }),
+        ]);
+
+        if (profileRes.error || studentRes.error) {
+          const saveError = profileRes.error || studentRes.error;
+          console.error("Failed to save student record:", {
+            profiles: profileRes.error,
+            students: studentRes.error,
+          });
+          setError(
+            `ගිණුම සාදන ලද නමුත් දත්ත ගබඩාවට සුරැකීමේදී ගැටලුවක් ඇතිවිය: ${saveError?.message}`
+          );
+          return;
+        }
       }
 
       if (data.session) {

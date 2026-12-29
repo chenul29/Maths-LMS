@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import {
   isValidSriLankanMobile,
   mobileToAuthEmail,
+  normalizeMobileNumber,
 } from "@/lib/auth-helpers";
 import {
   createSupabaseBrowserClient,
@@ -66,7 +67,42 @@ export default function LoginPage() {
         .from("profiles")
         .select("role, is_active")
         .eq("id", data.user.id)
-        .single();
+        .maybeSingle();
+
+      // Backfill profiles & students if missing (e.g. trigger wasn't run on signup)
+      if (!profile) {
+        const meta = data.user.user_metadata ?? {};
+        const fallbackRecord = {
+          id: data.user.id,
+          full_name: (meta.full_name as string | undefined)?.trim() || "ශිෂ්‍යයා",
+          mobile_number:
+            (meta.mobile_number as string | undefined) ||
+            normalizeMobileNumber(mobile),
+          ol_year: ["2026", "2027", "2028"].includes(meta.ol_year)
+            ? (meta.ol_year as "2026" | "2027" | "2028")
+            : "2026",
+          is_active: true,
+        };
+
+        const [profileRes, studentRes] = await Promise.all([
+          supabase
+            .from("profiles")
+            .upsert(
+              { ...fallbackRecord, role: "student" },
+              { onConflict: "id" }
+            ),
+          supabase
+            .from("students")
+            .upsert(fallbackRecord, { onConflict: "id" }),
+        ]);
+
+        if (profileRes.error || studentRes.error) {
+          console.error("Failed to backfill student record on login:", {
+            profiles: profileRes.error,
+            students: studentRes.error,
+          });
+        }
+      }
 
       if (profile && !profile.is_active) {
         await supabase.auth.signOut();
