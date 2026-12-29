@@ -100,9 +100,9 @@ export default async function DashboardPage() {
 
   const completedIds = (progressData ?? []).map((p) => p.lesson_id as string);
   const classTestMarks =
-    !marksResult.error && marksResult.data && marksResult.data.length > 0
+    !marksResult.error && marksResult.data
       ? (marksResult.data as ClassTestMark[])
-      : DEMO_CLASS_TEST_MARKS;
+      : [];
 
   return (
     <StudentDashboardClient
