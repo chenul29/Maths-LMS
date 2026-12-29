@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  BarChart3,
   BookOpenCheck,
   FolderPlus,
   LayoutDashboard,
@@ -22,6 +23,7 @@ import {
   Clock,
 } from "lucide-react";
 import type {
+  ClassTestMark,
   GradeFilter,
   Lesson,
   LivePaper,
@@ -31,6 +33,7 @@ import type {
   Profile,
   Unit,
 } from "@/lib/types";
+import { StudentMarksDialog } from "@/components/student-marks-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,6 +62,7 @@ interface AdminDashboardClientProps {
   initialPapers: Paper[];
   initialLivePapers: LivePaper[];
   initialQuestions: McqQuestion[];
+  initialMarks: ClassTestMark[];
   isDemoMode: boolean;
 }
 
@@ -69,6 +73,7 @@ export function AdminDashboardClient({
   initialPapers,
   initialLivePapers,
   initialQuestions,
+  initialMarks,
   isDemoMode,
 }: AdminDashboardClientProps) {
   const router = useRouter();
@@ -79,6 +84,8 @@ export function AdminDashboardClient({
   const [papers, setPapers] = useState<Paper[]>(initialPapers);
   const [livePapers, setLivePapers] = useState<LivePaper[]>(initialLivePapers);
   const [questions, setQuestions] = useState<McqQuestion[]>(initialQuestions);
+  const [allMarks, setAllMarks] = useState<ClassTestMark[]>(initialMarks);
+  const [selectedStudent, setSelectedStudent] = useState<Profile | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -1419,44 +1426,68 @@ export function AdminDashboardClient({
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleStudents.map((student) => (
-                      <tr
-                        key={student.id}
-                        className="border-b border-border/60 last:border-0"
-                      >
-                        <td className="py-3 pr-4 font-semibold">
-                          {student.full_name}
-                        </td>
-                        <td className="py-3 pr-4 text-muted-foreground">
-                          {formatMobileDisplay(student.mobile_number)}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <Badge tone="orange">{student.ol_year}</Badge>
-                        </td>
-                        <td className="py-3 pr-4">
-                          {student.is_active ? (
-                            <Badge tone="success">
-                              <CheckCircle2 className="h-3 w-3" />
-                              සක්‍රීයයි
-                            </Badge>
-                          ) : (
-                            <Badge tone="red">
-                              <XCircle className="h-3 w-3" />
-                              අක්‍රීයයි
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="py-3 text-right">
-                          <Button
-                            variant={student.is_active ? "outline" : "accent"}
-                            size="sm"
-                            onClick={() => handleToggleStudentActive(student)}
+                    {visibleStudents.map((student) => {
+                      const studentMarksCount = allMarks.filter(
+                        (m) => m.user_id === student.id
+                      ).length;
+                      return (
+                        <tr
+                          key={student.id}
+                          onClick={() => setSelectedStudent(student)}
+                          className="border-b border-border/60 transition last:border-0 hover:bg-[#fffaf5] cursor-pointer"
+                        >
+                          <td className="py-3 pr-4 font-semibold text-primary">
+                            {student.full_name}
+                            {studentMarksCount > 0 && (
+                              <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                                පරීක්ෂණ {studentMarksCount}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 pr-4 text-muted-foreground">
+                            {formatMobileDisplay(student.mobile_number)}
+                          </td>
+                          <td className="py-3 pr-4">
+                            <Badge tone="orange">{student.ol_year}</Badge>
+                          </td>
+                          <td className="py-3 pr-4">
+                            {student.is_active ? (
+                              <Badge tone="success">
+                                <CheckCircle2 className="h-3 w-3" />
+                                සක්‍රීයයි
+                              </Badge>
+                            ) : (
+                              <Badge tone="red">
+                                <XCircle className="h-3 w-3" />
+                                අක්‍රීයයි
+                              </Badge>
+                            )}
+                          </td>
+                          <td
+                            className="py-3 text-right"
+                            onClick={(e) => e.stopPropagation()}
                           >
-                            {student.is_active ? "අක්‍රීය කරන්න" : "සක්‍රීය කරන්න"}
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setSelectedStudent(student)}
+                              >
+                                <BarChart3 className="h-3.5 w-3.5" />
+                                ලකුණු
+                              </Button>
+                              <Button
+                                variant={student.is_active ? "outline" : "accent"}
+                                size="sm"
+                                onClick={() => handleToggleStudentActive(student)}
+                              >
+                                {student.is_active ? "අක්‍රීය කරන්න" : "සක්‍රීය කරන්න"}
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1464,6 +1495,21 @@ export function AdminDashboardClient({
           </Card>
         )}
       </main>
+
+      <StudentMarksDialog
+        student={selectedStudent}
+        marks={
+          selectedStudent
+            ? allMarks.filter((m) => m.user_id === selectedStudent.id)
+            : []
+        }
+        isDemoMode={isDemoMode}
+        onClose={() => setSelectedStudent(null)}
+        onMarkAdded={(mark) => setAllMarks((prev) => [mark, ...prev])}
+        onMarkDeleted={(markId) =>
+          setAllMarks((prev) => prev.filter((m) => m.id !== markId))
+        }
+      />
     </div>
   );
 }

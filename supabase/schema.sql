@@ -16,6 +16,17 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- 1b. Dedicated Students table (separate table for student accounts)
+create table if not exists public.students (
+  id uuid primary key references auth.users (id) on delete cascade,
+  full_name text not null,
+  mobile_number text not null unique,
+  ol_year text not null check (ol_year in ('2026', '2027', '2028')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- 2. Units (ඒකක) table
 create table if not exists public.units (
   id uuid primary key default gen_random_uuid(),
@@ -67,27 +78,30 @@ as $$
   );
 $$;
 
--- Trigger: auto-create profile on signup using auth user metadata
+-- Trigger: auto-create profile + student record on signup using auth user metadata
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_full_name text := coalesce(new.raw_user_meta_data ->> 'full_name', 'ශිෂ්‍යයා');
+  v_mobile text := coalesce(new.raw_user_meta_data ->> 'mobile_number', new.email);
+  v_ol_year text := case
+    when (new.raw_user_meta_data ->> 'ol_year') in ('2026', '2027', '2028')
+      then new.raw_user_meta_data ->> 'ol_year'
+    else '2026'
+  end;
 begin
   insert into public.profiles (id, full_name, mobile_number, ol_year, role)
-  values (
-    new.id,
-    coalesce(new.raw_user_meta_data ->> 'full_name', 'ශිෂ්‍යයා'),
-    coalesce(new.raw_user_meta_data ->> 'mobile_number', new.email),
-    case
-      when (new.raw_user_meta_data ->> 'ol_year') in ('2026', '2027', '2028')
-        then new.raw_user_meta_data ->> 'ol_year'
-      else '2026'
-    end,
-    'student'
-  )
+  values (new.id, v_full_name, v_mobile, v_ol_year, 'student')
   on conflict (id) do nothing;
+
+  insert into public.students (id, full_name, mobile_number, ol_year)
+  values (new.id, v_full_name, v_mobile, v_ol_year)
+  on conflict (id) do nothing;
+
   return new;
 end;
 $$;
@@ -99,6 +113,7 @@ create trigger on_auth_user_created
 
 -- Enable Row Level Security
 alter table public.profiles enable row level security;
+alter table public.students enable row level security;
 alter table public.units enable row level security;
 alter table public.lessons enable row level security;
 alter table public.lesson_progress enable row level security;
@@ -107,9 +122,32 @@ alter table public.lesson_progress enable row level security;
 grant usage on schema public to anon, authenticated;
 grant select on public.lessons to anon;
 grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.students to authenticated;
 grant select, insert, update, delete on public.units to authenticated;
 grant select, insert, update, delete on public.lessons to authenticated;
 grant select, insert, update, delete on public.lesson_progress to authenticated;
+
+-- Students policies
+drop policy if exists "Students can view own record" on public.students;
+create policy "Students can view own record"
+  on public.students for select
+  using (auth.uid() = id or public.is_admin());
+
+drop policy if exists "Students can insert own record" on public.students;
+create policy "Students can insert own record"
+  on public.students for insert
+  with check (auth.uid() = id or public.is_admin());
+
+drop policy if exists "Students can update own record" on public.students;
+create policy "Students can update own record"
+  on public.students for update
+  using (auth.uid() = id or public.is_admin())
+  with check (auth.uid() = id or public.is_admin());
+
+drop policy if exists "Admins can delete students" on public.students;
+create policy "Admins can delete students"
+  on public.students for delete
+  using (public.is_admin());
 
 -- Profiles policies
 drop policy if exists "Users can view own profile" on public.profiles;

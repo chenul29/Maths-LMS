@@ -33,6 +33,7 @@
 }
 
 :root {
+  --font-sinhala: "Noto Sans Sinhala";
   --background: #fff9f4;
   --foreground: #231210;
   --card: #ffffff;

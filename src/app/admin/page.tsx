@@ -1,6 +1,7 @@
 import { AdminDashboardClient } from "@/components/admin-dashboard-client";
 import { AdminLoginForm } from "@/components/admin-login-form";
 import {
+  DEMO_CLASS_TEST_MARKS,
   DEMO_LESSONS,
   DEMO_LIVE_PAPERS,
   DEMO_MCQ_QUESTIONS,
@@ -12,6 +13,7 @@ import {
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
 import type {
+  ClassTestMark,
   Lesson,
   LivePaper,
   McqQuestion,
@@ -53,6 +55,7 @@ export default async function AdminPage() {
         initialPapers={DEMO_PAPERS}
         initialLivePapers={DEMO_LIVE_PAPERS}
         initialQuestions={DEMO_MCQ_QUESTIONS}
+        initialMarks={DEMO_CLASS_TEST_MARKS.map((m) => ({ ...m, user_id: "st-1" }))}
         isDemoMode={true}
       />
     );
@@ -90,6 +93,7 @@ export default async function AdminPage() {
     papersRes,
     livePapersRes,
     questionsRes,
+    marksRes,
   ] = await Promise.all([
     supabase
       .from("units")
@@ -117,6 +121,10 @@ export default async function AdminPage() {
       .from("mcq_questions")
       .select("*")
       .order("sort_order", { ascending: true }),
+    supabase
+      .from("class_test_marks")
+      .select("*")
+      .order("test_date", { ascending: false }),
   ]);
 
   return (
@@ -130,6 +138,9 @@ export default async function AdminPage() {
       }
       initialQuestions={
         (!questionsRes.error ? (questionsRes.data ?? []) : []) as McqQuestion[]
+      }
+      initialMarks={
+        (!marksRes.error ? (marksRes.data ?? []) : []) as ClassTestMark[]
       }
       isDemoMode={false}
     />

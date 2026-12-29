@@ -12,6 +12,16 @@ export interface Profile {
   created_at: string;
 }
 
+export interface Student {
+  id: string;
+  full_name: string;
+  mobile_number: string;
+  ol_year: OlYear;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Unit {
   id: string;
   grade: "9" | "10" | "11";
@@ -100,6 +110,7 @@ export interface YouTubeChannelVideo {
 
 export interface ClassTestMark {
   id: string;
+  user_id?: string;
   test_name_si: string;
   topic_si: string;
   test_date: string; // YYYY-MM-DD

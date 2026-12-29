@@ -9,8 +9,6 @@ import {
   BookOpenCheck,
   Calendar,
   CheckCircle2,
-  Circle,
-  Clock,
   ExternalLink,
   FileText,
   LayoutDashboard,
@@ -36,7 +34,7 @@ import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { OlCountdown } from "@/components/ol-countdown";
 import { ClassTestMarksCard } from "@/components/class-test-marks-card";
-import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from "@/lib/youtube";
+import { getYouTubeEmbedUrl } from "@/lib/youtube";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SITE_CONFIG } from "@/lib/site-config";
 
@@ -63,13 +61,6 @@ interface ActiveVideoModal {
   topic?: string;
 }
 
-const GRADE_FILTERS: { value: "all" | "11" | "10" | "9"; label: string }[] = [
-  { value: "all", label: "සියල්ල" },
-  { value: "11", label: "11 ශ්‍රේණිය (O/L)" },
-  { value: "10", label: "10 ශ්‍රේණිය" },
-  { value: "9", label: "9 ශ්‍රේණිය" },
-];
-
 function formatDate(iso: string): string {
   if (!iso) return "";
   try {
@@ -85,7 +76,6 @@ function formatDate(iso: string): string {
 
 export function StudentDashboardClient({
   profile,
-  units,
   lessons,
   youtubeVideos,
   isLiveYouTubeFeed,
@@ -95,16 +85,12 @@ export function StudentDashboardClient({
 }: StudentDashboardClientProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
-  const [gradeFilter, setGradeFilter] = useState<"all" | "11" | "10" | "9">(
-    "all"
-  );
   const [topicFilter, setTopicFilter] = useState<string>("all");
   const [videoSearch, setVideoSearch] = useState("");
   const [activeVideo, setActiveVideo] = useState<ActiveVideoModal | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>(
     initialCompletedIds
   );
-  const [busyLessonId, setBusyLessonId] = useState<string | null>(null);
 
   const avgMark = useMemo(() => {
     if (classTestMarks.length === 0) return 0;
@@ -138,27 +124,10 @@ export function StudentDashboardClient({
     });
   }, [youtubeVideos, topicFilter, videoSearch]);
 
-  const filteredUnits = useMemo(() => {
-    if (gradeFilter === "all") return units;
-    return units.filter((u) => u.grade === gradeFilter);
-  }, [units, gradeFilter]);
-
-  const lessonsByUnit = useMemo(() => {
-    const map = new Map<string, Lesson[]>();
-    for (const lesson of lessons) {
-      const key = lesson.unit_id ?? "unassigned";
-      const list = map.get(key) ?? [];
-      list.push(lesson);
-      map.set(key, list);
-    }
-    return map;
-  }, [lessons]);
-
   const embedUrl = activeVideo ? getYouTubeEmbedUrl(activeVideo.url) : null;
 
   async function toggleComplete(lessonId: string) {
     const alreadyDone = completedIds.includes(lessonId);
-    setBusyLessonId(lessonId);
 
     setCompletedIds((prev) =>
       alreadyDone ? prev.filter((id) => id !== lessonId) : [...prev, lessonId]
@@ -180,8 +149,6 @@ export function StudentDashboardClient({
         }
       }
     }
-
-    setBusyLessonId(null);
   }
 
   async function handleLogout() {
@@ -621,147 +588,6 @@ export function StudentDashboardClient({
                       </div>
                     </Card>
                   ))}
-                </div>
-              )}
-            </section>
-
-            {/* Structured LMS Units & Lessons */}
-            <section className="space-y-4 border-t border-border/70 pt-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="text-xl font-extrabold text-primary">
-                  විෂය ඒකක අනුව පාඩම්
-                </h2>
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {GRADE_FILTERS.map((f) => {
-                    const active = gradeFilter === f.value;
-                    return (
-                      <button
-                        key={f.value}
-                        type="button"
-                        onClick={() => setGradeFilter(f.value)}
-                        className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                          active
-                            ? "bg-primary text-white shadow-xs"
-                            : "border border-border bg-white text-foreground hover:bg-secondary/60"
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {filteredUnits.length === 0 ? (
-                <Card className="p-8 text-center text-sm text-muted-foreground">
-                  මෙම ශ්‍රේණියට තවමත් පාඩම් එක් කර නොමැත.
-                </Card>
-              ) : (
-                <div className="space-y-6">
-                  {filteredUnits.map((unit) => {
-                    const unitLessons = lessonsByUnit.get(unit.id) ?? [];
-                    return (
-                      <div key={unit.id} className="space-y-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge tone="orange">{unit.grade} ශ්‍රේණිය</Badge>
-                          <h3 className="text-base font-extrabold text-primary sm:text-lg">
-                            {unit.title_si}
-                          </h3>
-                        </div>
-
-                        {unitLessons.length === 0 ? (
-                          <Card className="p-4 text-sm text-muted-foreground">
-                            මෙම ඒකකයට තවමත් වීඩියෝ පාඩම් එක් කර නොමැත.
-                          </Card>
-                        ) : (
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {unitLessons.map((lesson) => {
-                              const thumb = getYouTubeThumbnailUrl(lesson.youtube_url);
-                              const isDone = completedIds.includes(lesson.id);
-
-                              return (
-                                <Card
-                                  key={lesson.id}
-                                  className="overflow-hidden border-border bg-white transition hover:border-accent/50 hover:shadow-md"
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setActiveVideo({
-                                        id: lesson.id,
-                                        title: lesson.title_si,
-                                        description: lesson.description_si,
-                                        url: lesson.youtube_url,
-                                        pdfUrl: lesson.pdf_url,
-                                        isLmsLesson: true,
-                                      })
-                                    }
-                                    className="group relative block aspect-video w-full overflow-hidden bg-gradient-to-br from-primary to-accent cursor-pointer"
-                                  >
-                                    {thumb && (
-                                      // eslint-disable-next-line @next/next/no-img-element
-                                      <img
-                                        src={thumb}
-                                        alt={lesson.title_si}
-                                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                                      />
-                                    )}
-                                    <div className="absolute inset-0 bg-black/25 transition group-hover:bg-black/35" />
-                                    <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-white shadow-lg transition group-hover:scale-110">
-                                      <Play className="ml-0.5 h-5 w-5 fill-current" />
-                                    </span>
-                                    {lesson.duration_label && (
-                                      <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/80 px-2 py-0.5 text-xs font-semibold text-white">
-                                        <Clock className="h-3 w-3" />
-                                        {lesson.duration_label}
-                                      </span>
-                                    )}
-                                  </button>
-
-                                  <div className="p-4">
-                                    <h4 className="line-clamp-2 text-sm font-bold text-foreground">
-                                      {lesson.title_si}
-                                    </h4>
-                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                                      <button
-                                        type="button"
-                                        disabled={busyLessonId === lesson.id}
-                                        onClick={() => toggleComplete(lesson.id)}
-                                        className={`inline-flex items-center gap-1.5 text-xs font-semibold transition cursor-pointer ${
-                                          isDone
-                                            ? "text-emerald-700"
-                                            : "text-muted-foreground hover:text-primary"
-                                        }`}
-                                      >
-                                        {isDone ? (
-                                          <CheckCircle2 className="h-4 w-4" />
-                                        ) : (
-                                          <Circle className="h-4 w-4" />
-                                        )}
-                                        {isDone ? "අවසන් කළා" : "අවසන් ලෙස සලකුණු කරන්න"}
-                                      </button>
-
-                                      {lesson.pdf_url && (
-                                        <a
-                                          href={lesson.pdf_url}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1 text-xs font-semibold text-primary hover:bg-[#fed7aa]"
-                                        >
-                                          <FileText className="h-3.5 w-3.5" />
-                                          PDF
-                                        </a>
-                                      )}
-                                    </div>
-                                  </div>
-                                </Card>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
                 </div>
               )}
             </section>

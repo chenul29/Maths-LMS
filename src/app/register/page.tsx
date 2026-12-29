@@ -92,6 +92,20 @@ export default function RegisterPage() {
         return;
       }
 
+      if (data.user && data.session) {
+        // Save student account into the dedicated `students` table
+        await supabase.from("students").upsert(
+          {
+            id: data.user.id,
+            full_name: fullName.trim(),
+            mobile_number: normalizedMobile,
+            ol_year: olYear,
+            is_active: true,
+          },
+          { onConflict: "id" }
+        );
+      }
+
       if (data.session) {
         router.push("/dashboard");
         router.refresh();
