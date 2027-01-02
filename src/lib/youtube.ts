@@ -49,8 +49,43 @@ export function getYouTubeEmbedUrl(url: string): string | null {
   return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
 }
 
-export function getYouTubeThumbnailUrl(url: string): string | null {
+const LOCAL_THUMBNAIL_IDS = new Set([
+  "vIzi7Wq6Qs8",
+  "SG1R-MSgaXk",
+  "hyZieLYv7Nc",
+]);
+
+export type YouTubeThumbnailQuality =
+  | "maxresdefault"
+  | "sddefault"
+  | "hqdefault"
+  | "mqdefault";
+
+export function getYouTubeThumbnailUrl(
+  url: string,
+  quality: YouTubeThumbnailQuality = "maxresdefault"
+): string | null {
   const id = extractYouTubeId(url);
   if (!id) return null;
-  return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+  if (LOCAL_THUMBNAIL_IDS.has(id)) {
+    return `/images/quick-learn/${id}.webp`;
+  }
+  return `https://i.ytimg.com/vi/${id}/${quality}.jpg`;
+}
+
+export function getYouTubeThumbnailCandidates(url: string): string[] {
+  const id = extractYouTubeId(url);
+  if (!id) return [];
+  const candidates: string[] = [];
+  if (LOCAL_THUMBNAIL_IDS.has(id)) {
+    candidates.push(`/images/quick-learn/${id}.webp`);
+  }
+  candidates.push(
+    `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/mqdefault.jpg`
+  );
+  return candidates;
 }

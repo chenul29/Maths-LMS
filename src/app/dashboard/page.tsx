@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { StudentDashboardClient } from "@/components/student-dashboard-client";
 import {
+  DEMO_CLASS_PAYMENTS,
   DEMO_CLASS_TEST_MARKS,
   DEMO_LESSONS,
   DEMO_UNITS,
@@ -10,7 +11,13 @@ import {
   createSupabaseServerClient,
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
-import type { ClassTestMark, Lesson, Profile, Unit } from "@/lib/types";
+import type {
+  ClassPayment,
+  ClassTestMark,
+  Lesson,
+  Profile,
+  Unit,
+} from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +44,7 @@ export default async function DashboardPage() {
         youtubeVideos={videos}
         isLiveYouTubeFeed={isLiveFeed}
         classTestMarks={DEMO_CLASS_TEST_MARKS}
+        classPayments={DEMO_CLASS_PAYMENTS}
         initialCompletedIds={["demo-q1"]}
         isDemoMode={true}
       />
@@ -62,6 +70,7 @@ export default async function DashboardPage() {
     { data: lessonsData },
     { data: progressData },
     marksResult,
+    paymentsResult,
     youtubeResult,
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).single(),
@@ -85,6 +94,11 @@ export default async function DashboardPage() {
       .select("*")
       .eq("user_id", user.id)
       .order("test_date", { ascending: true }),
+    supabase
+      .from("class_payments")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("month_key", { ascending: true }),
     youtubeFeedPromise,
   ]);
 
@@ -103,6 +117,10 @@ export default async function DashboardPage() {
     !marksResult.error && marksResult.data
       ? (marksResult.data as ClassTestMark[])
       : [];
+  const classPayments =
+    !paymentsResult.error && paymentsResult.data
+      ? (paymentsResult.data as ClassPayment[])
+      : [];
 
   return (
     <StudentDashboardClient
@@ -112,6 +130,7 @@ export default async function DashboardPage() {
       youtubeVideos={youtubeResult.videos}
       isLiveYouTubeFeed={youtubeResult.isLiveFeed}
       classTestMarks={classTestMarks}
+      classPayments={classPayments}
       initialCompletedIds={completedIds}
       isDemoMode={false}
     />

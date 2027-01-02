@@ -119,3 +119,18 @@ export interface ClassTestMark {
   class_average: number | null;
   remark_si: string | null;
 }
+
+export type PaymentStatus = "paid" | "unpaid" | "pending";
+
+export interface ClassPayment {
+  id: string;
+  user_id?: string;
+  month_key: string; // YYYY-MM (e.g. "2026-01")
+  month_label_si: string; // e.g. "ජනවාරි 2026"
+  amount: number; // LKR
+  status: PaymentStatus;
+  paid_date: string | null; // YYYY-MM-DD
+  method?: string | null;
+  receipt_no?: string | null;
+  note_si?: string | null;
+}

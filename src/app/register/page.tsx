@@ -146,7 +146,7 @@ export default function RegisterPage() {
       subtitle="නොමිලේ O/L ගණිත පාඩම් නැරඹීමට ඔබගේ ගිණුම සාදන්න"
     >
       {!supabaseReady && (
-        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+        <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-relaxed text-amber-200">
           Supabase සම්බන්ධතාවය තවමත් සකසා නොමැත. API යතුරු එක් කළ පසු ලියාපදිංචිය සක්‍රීය වේ.
         </div>
       )}
@@ -186,7 +186,7 @@ export default function RegisterPage() {
             onChange={(e) =>
               setOlYear(e.target.value as "2026" | "2027" | "2028")
             }
-            className="flex h-12 w-full rounded-xl border border-input bg-white px-4 text-base text-foreground shadow-xs focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
+            className="flex h-12 w-full rounded-xl border border-input bg-[#0a1326] px-4 text-base text-foreground shadow-xs transition-all focus-visible:border-sky-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/20"
           >
             {OL_YEAR_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -210,15 +210,15 @@ export default function RegisterPage() {
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/12 p-3 text-sm text-rose-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/12 p-3 text-sm text-emerald-200">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             <span>{success}</span>
           </div>
         )}
@@ -246,7 +246,7 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         දැනටමත් ගිණුමක් තිබේද?{" "}
-        <Link href="/login" className="font-bold text-primary hover:text-accent">
+        <Link href="/login" className="font-bold text-sky-300 transition hover:text-amber-300">
           පිවිසෙන්න
         </Link>
       </p>

@@ -1,6 +1,7 @@
 import { AdminDashboardClient } from "@/components/admin-dashboard-client";
 import { AdminLoginForm } from "@/components/admin-login-form";
 import {
+  DEMO_CLASS_PAYMENTS,
   DEMO_CLASS_TEST_MARKS,
   DEMO_LESSONS,
   DEMO_LIVE_PAPERS,
@@ -13,6 +14,7 @@ import {
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
 import type {
+  ClassPayment,
   ClassTestMark,
   Lesson,
   LivePaper,
@@ -56,6 +58,7 @@ export default async function AdminPage() {
         initialLivePapers={DEMO_LIVE_PAPERS}
         initialQuestions={DEMO_MCQ_QUESTIONS}
         initialMarks={DEMO_CLASS_TEST_MARKS.map((m) => ({ ...m, user_id: "st-1" }))}
+        initialPayments={DEMO_CLASS_PAYMENTS.map((p) => ({ ...p, user_id: "st-1" }))}
         isDemoMode={true}
       />
     );
@@ -94,6 +97,7 @@ export default async function AdminPage() {
     livePapersRes,
     questionsRes,
     marksRes,
+    paymentsRes,
   ] = await Promise.all([
     supabase
       .from("units")
@@ -125,6 +129,10 @@ export default async function AdminPage() {
       .from("class_test_marks")
       .select("*")
       .order("test_date", { ascending: false }),
+    supabase
+      .from("class_payments")
+      .select("*")
+      .order("month_key", { ascending: true }),
   ]);
 
   return (
@@ -141,6 +149,9 @@ export default async function AdminPage() {
       }
       initialMarks={
         (!marksRes.error ? (marksRes.data ?? []) : []) as ClassTestMark[]
+      }
+      initialPayments={
+        (!paymentsRes.error ? (paymentsRes.data ?? []) : []) as ClassPayment[]
       }
       isDemoMode={false}
     />

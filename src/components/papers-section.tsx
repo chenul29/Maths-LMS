@@ -128,14 +128,14 @@ export function PapersSection({
   return (
     <div>
       {/* Main Switcher Tabs */}
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => setActiveTab("download")}
-          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition cursor-pointer ${
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 cursor-pointer ${
             activeTab === "download"
-              ? "bg-primary text-white shadow-sm"
-              : "border border-border bg-white text-foreground hover:bg-secondary/70"
+              ? "bg-gradient-to-r from-[#2563eb] to-[#3b82f6] text-white shadow-lg shadow-blue-500/25"
+              : "border border-border bg-card text-slate-300 hover:border-sky-400/40 hover:bg-secondary hover:text-white"
           }`}
         >
           <Download className="h-4 w-4" />
@@ -145,10 +145,10 @@ export function PapersSection({
         <button
           type="button"
           onClick={() => setActiveTab("live")}
-          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition cursor-pointer ${
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-200 cursor-pointer ${
             activeTab === "live"
-              ? "bg-accent text-white shadow-sm"
-              : "border border-border bg-white text-foreground hover:bg-secondary/70"
+              ? "bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] text-[#071124] shadow-lg shadow-amber-500/25"
+              : "border border-border bg-card text-slate-300 hover:border-amber-400/40 hover:bg-secondary hover:text-white"
           }`}
         >
           <Sparkles className="h-4 w-4" />
@@ -157,7 +157,7 @@ export function PapersSection({
       </div>
 
       {activeTab === "download" ? (
-        <>
+        <div key="download-tab" className="animate-fade-in">
           {/* Category Filters */}
           <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
             {(
@@ -170,10 +170,10 @@ export function PapersSection({
                   setCategoryFilter(cat);
                   setYearFilter("all");
                 }}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   categoryFilter === cat
-                    ? "bg-accent/15 text-accent ring-1 ring-accent/40"
-                    : "border border-border bg-white text-muted-foreground hover:text-foreground"
+                    ? "border border-sky-400/45 bg-sky-400/15 text-sky-200 shadow-xs"
+                    : "border border-border bg-card/70 text-slate-400 hover:border-white/20 hover:text-slate-100"
                 }`}
               >
                 {PAPER_CATEGORY_LABELS[cat]}
@@ -184,7 +184,7 @@ export function PapersSection({
           {/* Year Filter Chips */}
           {availableYears.length > 1 && (
             <div className="mb-5 flex items-center gap-1.5 overflow-x-auto pb-1">
-              <span className="shrink-0 pr-1 text-[11px] font-bold text-muted-foreground">
+              <span className="shrink-0 pr-1 text-[11px] font-bold text-slate-400">
                 වර්ෂය:
               </span>
               <button
@@ -192,8 +192,8 @@ export function PapersSection({
                 onClick={() => setYearFilter("all")}
                 className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                   yearFilter === "all"
-                    ? "bg-primary text-white"
-                    : "border border-border bg-white text-muted-foreground hover:text-foreground"
+                    ? "bg-primary text-white shadow-sm shadow-blue-500/30"
+                    : "border border-border bg-card/70 text-slate-400 hover:text-white"
                 }`}
               >
                 සියල්ල
@@ -205,8 +205,8 @@ export function PapersSection({
                   onClick={() => setYearFilter(yr)}
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                     yearFilter === yr
-                      ? "bg-primary text-white"
-                      : "border border-border bg-white text-muted-foreground hover:text-foreground"
+                      ? "bg-primary text-white shadow-sm shadow-blue-500/30"
+                      : "border border-border bg-card/70 text-slate-400 hover:text-white"
                   }`}
                 >
                   {yr}
@@ -224,12 +224,12 @@ export function PapersSection({
               {/* Carousel Header Controls */}
               {filteredPapers.length > 1 && (
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-muted-foreground">
+                  <p className="text-xs font-semibold text-slate-400">
                     ප්‍රශ්න පත්‍ර{" "}
-                    <span className="font-bold text-foreground">
+                    <span className="font-bold text-sky-300">
                       {activeSlide + 1} / {filteredPapers.length}
                     </span>
-                    <span className="ml-2 hidden text-[11px] font-normal sm:inline">
+                    <span className="ml-2 hidden text-[11px] font-normal text-slate-500 sm:inline">
                       ← පසෙකට ස්වයිප් කරන්න හෝ ඊතල භාවිතා කරන්න →
                     </span>
                   </p>
@@ -239,7 +239,7 @@ export function PapersSection({
                       onClick={() => scrollCarousel("prev")}
                       disabled={!canScrollLeft}
                       aria-label="පෙර ප්‍රශ්න පත්‍ර"
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground shadow-xs transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-slate-200 shadow-xs transition hover:border-sky-400/60 hover:bg-secondary hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                     >
                       <ChevronLeft className="h-4.5 w-4.5" />
                     </button>
@@ -248,7 +248,7 @@ export function PapersSection({
                       onClick={() => scrollCarousel("next")}
                       disabled={!canScrollRight}
                       aria-label="ඊළඟ ප්‍රශ්න පත්‍ර"
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-foreground shadow-xs transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-slate-200 shadow-xs transition hover:border-sky-400/60 hover:bg-secondary hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                     >
                       <ChevronRight className="h-4.5 w-4.5" />
                     </button>
@@ -260,36 +260,36 @@ export function PapersSection({
               <div
                 ref={trackRef}
                 onScroll={updateScrollState}
-                className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {filteredPapers.map((paper) => (
                   <Card
                     key={paper.id}
-                    className="flex w-[86%] shrink-0 snap-start flex-col justify-between border-border bg-white p-5 transition hover:border-accent/40 hover:shadow-md sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]"
+                    className="card-hover-lift flex w-[86%] shrink-0 snap-start flex-col justify-between border-border bg-gradient-to-b from-[#111f3b] to-[#0c162b] p-5 sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]"
                   >
                     <div>
                       <div className="mb-3 flex flex-wrap items-center gap-2">
-                        <Badge tone="orange">
+                        <Badge tone="gold">
                           {PAPER_CATEGORY_LABELS[paper.category]}
                         </Badge>
-                        <Badge tone="red">{GRADE_BADGE_LABEL[paper.grade]}</Badge>
+                        <Badge tone="sky">{GRADE_BADGE_LABEL[paper.grade]}</Badge>
                         {paper.year && (
-                          <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-bold text-muted-foreground">
+                          <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-bold text-slate-300">
                             {paper.year}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-start gap-2.5">
-                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <div className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-400/20 bg-sky-400/10 text-sky-300">
                           <FileText className="h-4.5 w-4.5" />
                         </span>
                         <div className="min-w-0">
-                          <h3 className="text-base font-bold leading-snug text-foreground">
+                          <h3 className="text-base font-bold leading-snug text-slate-100">
                             {paper.title_si}
                           </h3>
                           {paper.description_si && (
-                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">
                               {paper.description_si}
                             </p>
                           )}
@@ -297,20 +297,20 @@ export function PapersSection({
                       </div>
 
                       {paper.source_name && (
-                        <p className="mt-3 flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <p className="mt-3 flex items-center gap-1 text-[11px] text-slate-400">
                           <span>මූලාශ්‍රය:</span>
                           {paper.source_url ? (
                             <a
                               href={paper.source_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-0.5 font-semibold text-primary underline-offset-2 hover:text-accent hover:underline"
+                              className="inline-flex items-center gap-0.5 font-semibold text-sky-300 underline-offset-2 hover:text-amber-300 hover:underline"
                             >
                               {paper.source_name}
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           ) : (
-                            <span className="font-semibold text-foreground/80">
+                            <span className="font-semibold text-slate-200">
                               {paper.source_name}
                             </span>
                           )}
@@ -336,7 +336,7 @@ export function PapersSection({
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            <FileCheck2 className="h-4 w-4 text-emerald-700" />
+                            <FileCheck2 className="h-4 w-4 text-emerald-400" />
                             පිළිතුරු
                           </a>
                         </Button>
@@ -348,7 +348,7 @@ export function PapersSection({
 
               {/* Pagination Dots */}
               {filteredPapers.length > 1 && (
-                <div className="mt-2 flex items-center justify-center gap-1.5">
+                <div className="mt-1 flex items-center justify-center gap-1.5">
                   {filteredPapers.map((paper, idx) => (
                     <button
                       key={paper.id}
@@ -364,10 +364,10 @@ export function PapersSection({
                           });
                         }
                       }}
-                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                         idx === activeSlide
-                          ? "w-6 bg-primary"
-                          : "w-2 bg-border hover:bg-muted-foreground/50"
+                          ? "w-7 bg-gradient-to-r from-sky-400 to-blue-500"
+                          : "w-2 bg-slate-700 hover:bg-slate-500"
                       }`}
                     />
                   ))}
@@ -377,9 +377,9 @@ export function PapersSection({
           )}
 
           {hasPastPaperCredits && (
-            <div className="mt-6 rounded-2xl border border-border/80 bg-white/80 px-4 py-3 text-center text-xs leading-relaxed text-muted-foreground">
+            <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#0b152a]/80 px-4 py-3 text-center text-xs leading-relaxed text-slate-400">
               පසුගිය විභාග ප්‍රශ්න පත්‍ර හා ලකුණු ලබා දෙන පටිපාටිවල මුල් හිමිකම{" "}
-              <span className="font-semibold text-foreground">
+              <span className="font-semibold text-slate-200">
                 ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුව (Department of Examinations, Sri Lanka)
               </span>{" "}
               සතුය. බාගත කිරීමේ සබැඳි සපයා දෙනු ලබන්නේ{" "}
@@ -387,49 +387,52 @@ export function PapersSection({
                 href="https://pastpapers.wiki/o-l-mathematics-past-papers-and-answers-in-sinhala-medium-new/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-primary underline underline-offset-2 hover:text-accent"
+                className="font-semibold text-sky-300 underline underline-offset-2 hover:text-amber-300"
               >
                 Past Papers WiKi
               </a>{" "}
               වෙබ් අඩවියට ස්තූතිපූර්වකවය.
             </div>
           )}
-        </>
+        </div>
       ) : (
-        <>
+        <div key="live-tab" className="animate-fade-in">
           {livePapers.length === 0 ? (
             <Card className="p-8 text-center text-sm text-muted-foreground">
               සජීවී MCQ ප්‍රශ්න පත්‍ර තවමත් එක් කර නොමැත.
             </Card>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {livePapers.map((lp) => (
                 <Card
                   key={lp.id}
-                  className="flex flex-col justify-between border-accent/25 bg-gradient-to-br from-white via-[#fffaf5] to-[#ffedd5]/50 p-5 transition hover:border-accent hover:shadow-md"
+                  className="card-hover-lift flex flex-col justify-between border-amber-400/20 bg-gradient-to-br from-[#122242] via-[#0e1a33] to-[#1a2234] p-5"
                 >
                   <div>
                     <div className="mb-3 flex flex-wrap items-center gap-2">
-                      <Badge tone="orange">Live MCQ</Badge>
-                      <Badge tone="red">{GRADE_BADGE_LABEL[lp.grade]}</Badge>
+                      <Badge tone="gold">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" />
+                        Live MCQ
+                      </Badge>
+                      <Badge tone="sky">{GRADE_BADGE_LABEL[lp.grade]}</Badge>
                     </div>
 
-                    <h3 className="text-lg font-extrabold leading-snug text-primary">
+                    <h3 className="text-lg font-extrabold leading-snug text-white">
                       {lp.title_si}
                     </h3>
                     {lp.description_si && (
-                      <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
+                      <p className="mt-1.5 line-clamp-2 text-sm text-slate-400">
                         {lp.description_si}
                       </p>
                     )}
 
-                    <div className="mt-4 flex items-center gap-4 text-xs font-semibold text-foreground/80">
-                      <span className="inline-flex items-center gap-1">
-                        <HelpCircle className="h-4 w-4 text-accent" />
+                    <div className="mt-4 flex items-center gap-4 text-xs font-semibold text-slate-300">
+                      <span className="inline-flex items-center gap-1.5">
+                        <HelpCircle className="h-4 w-4 text-amber-400" />
                         ප්‍රශ්න {lp.question_count}
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-4 w-4 text-primary" />
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-4 w-4 text-sky-400" />
                         මිනිත්තු {lp.time_limit_minutes}
                       </span>
                     </div>
@@ -455,7 +458,7 @@ export function PapersSection({
               ))}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

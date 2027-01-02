@@ -72,9 +72,9 @@ export function AdminLoginForm({ initialError }: { initialError?: string }) {
       subtitle="දුරකථන අංකය හෝ Email ලිපිනය භාවිතා කර පිවිසෙන්න"
     >
       {!supabaseReady && (
-        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+        <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-relaxed text-amber-200">
           Supabase API යතුරු සම්බන්ධ කර නොමැත. Demo පෙරදසුන බැලීමට{" "}
-          <span className="font-bold">/dashboard</span> වෙත යන්න.
+          <span className="font-bold text-amber-100">/dashboard</span> වෙත යන්න.
         </div>
       )}
 
@@ -103,8 +103,8 @@ export function AdminLoginForm({ initialError }: { initialError?: string }) {
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/12 p-3 text-sm text-rose-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
         )}

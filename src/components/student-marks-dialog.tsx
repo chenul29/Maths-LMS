@@ -193,9 +193,9 @@ export function StudentMarksDialog({
           {/* Add Mark Form */}
           <form
             onSubmit={handleAddMark}
-            className="space-y-3 rounded-2xl border border-border bg-[#fffaf5] p-4"
+            className="space-y-3 rounded-2xl border border-white/10 bg-[#091225] p-4"
           >
-            <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-primary">
+            <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-sky-300">
               <Plus className="h-4 w-4" />
               නව ලකුණු ඇතුළත් කරන්න
             </h3>
@@ -308,15 +308,15 @@ export function StudentMarksDialog({
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <div className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/12 p-2.5 text-xs text-rose-200">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
                 <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <div className="flex items-start gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/12 p-2.5 text-xs text-emerald-200">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
                 <span>{success}</span>
               </div>
             )}
@@ -338,8 +338,8 @@ export function StudentMarksDialog({
 
           {/* Existing Marks List */}
           <div>
-            <h3 className="mb-2.5 flex items-center gap-1.5 text-sm font-extrabold text-foreground">
-              <BarChart3 className="h-4 w-4 text-primary" />
+            <h3 className="mb-2.5 flex items-center gap-1.5 text-sm font-extrabold text-white">
+              <BarChart3 className="h-4 w-4 text-sky-400" />
               ඇතුළත් කළ ලකුණු ({sortedMarks.length})
             </h3>
 
@@ -356,7 +356,7 @@ export function StudentMarksDialog({
                   return (
                     <div
                       key={m.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white p-3"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0a1326] p-3"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground">
@@ -382,7 +382,7 @@ export function StudentMarksDialog({
                           disabled={deletingId === m.id}
                           onClick={() => handleDeleteMark(m.id)}
                           aria-label="ලකුණු මකන්න"
-                          className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

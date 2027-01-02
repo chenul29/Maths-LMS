@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   BarChart3,
   BookOpenCheck,
+  CreditCard,
   FolderPlus,
   LayoutDashboard,
   LogOut,
@@ -23,6 +24,7 @@ import {
   Clock,
 } from "lucide-react";
 import type {
+  ClassPayment,
   ClassTestMark,
   GradeFilter,
   Lesson,
@@ -34,6 +36,7 @@ import type {
   Unit,
 } from "@/lib/types";
 import { StudentMarksDialog } from "@/components/student-marks-dialog";
+import { StudentFeesDialog } from "@/components/student-fees-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -63,6 +66,7 @@ interface AdminDashboardClientProps {
   initialLivePapers: LivePaper[];
   initialQuestions: McqQuestion[];
   initialMarks: ClassTestMark[];
+  initialPayments?: ClassPayment[];
   isDemoMode: boolean;
 }
 
@@ -74,6 +78,7 @@ export function AdminDashboardClient({
   initialLivePapers,
   initialQuestions,
   initialMarks,
+  initialPayments = [],
   isDemoMode,
 }: AdminDashboardClientProps) {
   const router = useRouter();
@@ -85,7 +90,9 @@ export function AdminDashboardClient({
   const [livePapers, setLivePapers] = useState<LivePaper[]>(initialLivePapers);
   const [questions, setQuestions] = useState<McqQuestion[]>(initialQuestions);
   const [allMarks, setAllMarks] = useState<ClassTestMark[]>(initialMarks);
+  const [allPayments, setAllPayments] = useState<ClassPayment[]>(initialPayments);
   const [selectedStudent, setSelectedStudent] = useState<Profile | null>(null);
+  const [selectedFeeStudent, setSelectedFeeStudent] = useState<Profile | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -572,17 +579,17 @@ export function AdminDashboardClient({
 
   return (
     <div className="min-h-screen bg-background pb-16">
-      <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#060c1a]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-white">
-              <BookOpenCheck className="h-5 w-5" />
+          <Link href="/" className="group flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563eb] via-[#38bdf8] to-[#f59e0b] text-[#060c1a] shadow-md shadow-sky-500/20 transition group-hover:scale-105">
+              <BookOpenCheck className="h-5 w-5 stroke-[2.3]" />
             </span>
             <div className="leading-tight">
-              <p className="text-sm font-extrabold text-primary">
+              <p className="text-sm font-extrabold text-white">
                 {SITE_CONFIG.brandName}
               </p>
-              <p className="text-[11px] font-medium text-muted-foreground">
+              <p className="text-[11px] font-medium text-slate-400">
                 ගුරු / Admin පුවරුව
               </p>
             </div>
@@ -602,14 +609,14 @@ export function AdminDashboardClient({
 
       <main className="mx-auto max-w-6xl px-4 pt-6">
         {isDemoMode && (
-          <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
+          <div className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-3.5 text-xs text-amber-200">
             <strong>Demo පෙරදසුන:</strong> Supabase API යතුරු සම්බන්ධ කළ පසු මෙම වෙනස්කම් සැබෑ දත්ත ගබඩාවේ සුරැකේ.
           </div>
         )}
 
         {statusMsg && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-            <CheckCircle2 className="h-4 w-4" />
+          <div className="animate-fade-up mb-4 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-200">
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
             {statusMsg}
           </div>
         )}
@@ -631,10 +638,10 @@ export function AdminDashboardClient({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition cursor-pointer ${
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
                   active
-                    ? "bg-primary text-white shadow-sm"
-                    : "border border-border bg-white text-foreground hover:bg-secondary/60"
+                    ? "bg-gradient-to-r from-[#2563eb] to-[#3b82f6] text-white shadow-lg shadow-blue-500/25"
+                    : "border border-border bg-card text-slate-300 hover:border-sky-400/40 hover:bg-secondary hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -646,60 +653,60 @@ export function AdminDashboardClient({
 
         {/* OVERVIEW TAB */}
         {tab === "overview" && (
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Card className="p-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+          <div key="admin-overview" className="animate-fade-up grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Card className="card-hover-lift p-5">
+              <p className="text-xs font-semibold text-slate-400">
                 ලියාපදිංචි සිසුන්
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-primary">
+              <p className="mt-2 text-3xl font-extrabold text-sky-300">
                 {students.length}
               </p>
             </Card>
-            <Card className="p-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+            <Card className="card-hover-lift p-5">
+              <p className="text-xs font-semibold text-slate-400">
                 මුළු වීඩියෝ පාඩම්
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-accent">
+              <p className="mt-2 text-3xl font-extrabold text-amber-300">
                 {lessons.length}
               </p>
             </Card>
-            <Card className="p-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+            <Card className="card-hover-lift p-5">
+              <p className="text-xs font-semibold text-slate-400">
                 ඒකක ගණන
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-primary">
+              <p className="mt-2 text-3xl font-extrabold text-sky-300">
                 {units.length}
               </p>
             </Card>
-            <Card className="p-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+            <Card className="card-hover-lift p-5">
+              <p className="text-xs font-semibold text-slate-400">
                 Quick Learn වීඩියෝ
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-accent">
+              <p className="mt-2 text-3xl font-extrabold text-amber-300">
                 {quickLearnCount}
               </p>
             </Card>
-            <Card className="p-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+            <Card className="card-hover-lift p-5">
+              <p className="text-xs font-semibold text-slate-400">
                 ප්‍රශ්න පත්‍ර (PDF)
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-primary">
+              <p className="mt-2 text-3xl font-extrabold text-sky-300">
                 {papers.length}
               </p>
             </Card>
-            <Card className="p-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+            <Card className="card-hover-lift p-5">
+              <p className="text-xs font-semibold text-slate-400">
                 සජීවී MCQ පත්‍ර
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-accent">
+              <p className="mt-2 text-3xl font-extrabold text-amber-300">
                 {livePapers.length}
               </p>
             </Card>
-            <Card className="p-5">
-              <p className="text-xs font-semibold text-muted-foreground">
+            <Card className="card-hover-lift p-5">
+              <p className="text-xs font-semibold text-slate-400">
                 මුළු MCQ ප්‍රශ්න
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-primary">
+              <p className="mt-2 text-3xl font-extrabold text-sky-300">
                 {questions.length}
               </p>
             </Card>
@@ -708,9 +715,9 @@ export function AdminDashboardClient({
 
         {/* LESSONS TAB */}
         {tab === "lessons" && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div key="admin-lessons" className="animate-fade-up grid grid-cols-1 gap-6 lg:grid-cols-12">
             <Card className="p-5 lg:col-span-5">
-              <h2 className="mb-4 text-lg font-extrabold text-primary">
+              <h2 className="mb-4 text-lg font-extrabold text-white">
                 නව වීඩියෝ පාඩමක් එක් කරන්න
               </h2>
               <form onSubmit={handleAddLesson} className="space-y-3.5">
@@ -731,7 +738,7 @@ export function AdminDashboardClient({
                     id="lessonUnit"
                     value={lessonUnitId}
                     onChange={(e) => setLessonUnitId(e.target.value)}
-                    className="flex h-12 w-full rounded-xl border border-input bg-white px-4 text-sm text-foreground"
+                    className="flex h-12 w-full rounded-xl border border-input bg-[#0a1326] px-4 text-sm text-foreground focus-visible:border-sky-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/20"
                   >
                     <option value="">ඒකකයක් තෝරන්න (විකල්ප)</option>
                     {units.map((u) => (
@@ -784,12 +791,12 @@ export function AdminDashboardClient({
                   />
                 </div>
 
-                <label className="flex items-center gap-2.5 rounded-xl bg-secondary/60 p-3 text-sm font-semibold text-primary cursor-pointer">
+                <label className="flex items-center gap-2.5 rounded-xl border border-sky-400/20 bg-sky-400/[0.06] p-3 text-sm font-semibold text-sky-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={lessonQuickLearn}
                     onChange={(e) => setLessonQuickLearn(e.target.checked)}
-                    className="h-4 w-4 accent-[#ea580c]"
+                    className="h-4 w-4 accent-[#f59e0b]"
                   />
                   මුල් පිටුවේ Quick Learn කොටසේ පෙන්වන්න
                 </label>
@@ -811,7 +818,7 @@ export function AdminDashboardClient({
                           {lesson.title_si}
                         </h3>
                         {lesson.is_quick_learn && (
-                          <Badge tone="orange">
+                          <Badge tone="gold">
                             <Sparkles className="h-3 w-3" />
                             Quick Learn
                           </Badge>
@@ -822,7 +829,7 @@ export function AdminDashboardClient({
                           href={lesson.youtube_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-primary hover:text-accent"
+                          className="inline-flex items-center gap-1 font-semibold text-sky-300 transition hover:text-amber-300"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           YouTube
@@ -867,9 +874,9 @@ export function AdminDashboardClient({
 
         {/* UNITS TAB */}
         {tab === "units" && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div key="admin-units" className="animate-fade-up grid grid-cols-1 gap-6 lg:grid-cols-12">
             <Card className="p-5 lg:col-span-5">
-              <h2 className="mb-4 text-lg font-extrabold text-primary">
+              <h2 className="mb-4 text-lg font-extrabold text-white">
                 නව ඒකකයක් එක් කරන්න
               </h2>
               <form onSubmit={handleAddUnit} className="space-y-3.5">
@@ -881,7 +888,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       setUnitGrade(e.target.value as "9" | "10" | "11")
                     }
-                    className="flex h-12 w-full rounded-xl border border-input bg-white px-4 text-sm text-foreground"
+                    className="flex h-12 w-full rounded-xl border border-input bg-[#0a1326] px-4 text-sm text-foreground focus-visible:border-sky-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/20"
                   >
                     {GRADE_OPTIONS.map((g) => (
                       <option key={g.value} value={g.value}>
@@ -924,7 +931,7 @@ export function AdminDashboardClient({
                 <Card key={unit.id} className="flex items-center justify-between gap-3 p-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Badge tone="orange">{unit.grade} ශ්‍රේණිය</Badge>
+                      <Badge tone="sky">{unit.grade} ශ්‍රේණිය</Badge>
                       <h3 className="text-base font-bold text-foreground">
                         {unit.title_si}
                       </h3>
@@ -951,9 +958,9 @@ export function AdminDashboardClient({
 
         {/* PAPERS TAB */}
         {tab === "papers" && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div key="admin-papers" className="animate-fade-up grid grid-cols-1 gap-6 lg:grid-cols-12">
             <Card className="p-5 lg:col-span-5">
-              <h2 className="mb-4 text-lg font-extrabold text-primary">
+              <h2 className="mb-4 text-lg font-extrabold text-white">
                 නව ප්‍රශ්න පත්‍රයක් එක් කරන්න
               </h2>
               <form onSubmit={handleAddPaper} className="space-y-3.5">
@@ -977,7 +984,7 @@ export function AdminDashboardClient({
                       onChange={(e) =>
                         setPaperCategory(e.target.value as PaperCategory)
                       }
-                      className="flex h-12 w-full rounded-xl border border-input bg-white px-3 text-sm"
+                      className="flex h-12 w-full rounded-xl border border-input bg-[#0a1326] px-3 text-sm text-foreground focus-visible:border-sky-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/20"
                     >
                       {PAPER_CATEGORY_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -994,7 +1001,7 @@ export function AdminDashboardClient({
                       onChange={(e) =>
                         setPaperGrade(e.target.value as GradeFilter)
                       }
-                      className="flex h-12 w-full rounded-xl border border-input bg-white px-3 text-sm"
+                      className="flex h-12 w-full rounded-xl border border-input bg-[#0a1326] px-3 text-sm text-foreground focus-visible:border-sky-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/20"
                     >
                       <option value="11">11 ශ්‍රේණිය (O/L)</option>
                       <option value="10">10 ශ්‍රේණිය</option>
@@ -1065,8 +1072,8 @@ export function AdminDashboardClient({
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge tone="orange">{paper.grade === "all" ? "සියලු ශ්‍රේණි" : `${paper.grade} ශ්‍රේණිය`}</Badge>
-                          {paper.year && <Badge tone="red">{paper.year}</Badge>}
+                          <Badge tone="gold">{paper.grade === "all" ? "සියලු ශ්‍රේණි" : `${paper.grade} ශ්‍රේණිය`}</Badge>
+                          {paper.year && <Badge tone="sky">{paper.year}</Badge>}
                           <h3 className="text-sm font-bold text-foreground sm:text-base">
                             {paper.title_si}
                           </h3>
@@ -1076,7 +1083,7 @@ export function AdminDashboardClient({
                             href={paper.file_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-primary hover:text-accent"
+                            className="inline-flex items-center gap-1 font-semibold text-sky-300 transition hover:text-amber-300"
                           >
                             <Download className="h-3.5 w-3.5" />
                             Paper PDF
@@ -1086,7 +1093,7 @@ export function AdminDashboardClient({
                               href={paper.answer_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-emerald-700"
+                              className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300"
                             >
                               <FileText className="h-3.5 w-3.5" />
                               Marking Scheme
@@ -1112,11 +1119,11 @@ export function AdminDashboardClient({
 
         {/* LIVE MCQ TAB */}
         {tab === "live_mcq" && (
-          <div className="space-y-6">
+          <div key="admin-live-mcq" className="animate-fade-up space-y-6">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Create Live Paper */}
               <Card className="p-5 lg:col-span-5">
-                <h2 className="mb-4 text-lg font-extrabold text-primary">
+                <h2 className="mb-4 text-lg font-extrabold text-white">
                   නව සජීවී MCQ පත්‍රයක් සාදන්න
                 </h2>
                 <form onSubmit={handleAddLivePaper} className="space-y-3.5">
@@ -1139,7 +1146,7 @@ export function AdminDashboardClient({
                         onChange={(e) =>
                           setLpGrade(e.target.value as GradeFilter)
                         }
-                        className="flex h-12 w-full rounded-xl border border-input bg-white px-3 text-sm"
+                        className="flex h-12 w-full rounded-xl border border-input bg-[#0a1326] px-3 text-sm text-foreground focus-visible:border-sky-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/20"
                       >
                         <option value="11">11 ශ්‍රේණිය (O/L)</option>
                         <option value="10">10 ශ්‍රේණිය</option>
@@ -1191,13 +1198,13 @@ export function AdminDashboardClient({
                       <Card
                         key={lp.id}
                         className={`p-4 transition ${
-                          isSelected ? "border-accent ring-2 ring-accent/25" : ""
+                          isSelected ? "border-amber-400/60 ring-2 ring-amber-400/20" : ""
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <Badge tone="orange">
+                              <Badge tone="gold">
                                 {lp.grade === "all"
                                   ? "සියලු ශ්‍රේණි"
                                   : `${lp.grade} ශ්‍රේණිය`}
@@ -1215,7 +1222,7 @@ export function AdminDashboardClient({
                               <Link
                                 href={`/papers/${lp.id}`}
                                 target="_blank"
-                                className="inline-flex items-center gap-1 font-semibold text-primary hover:text-accent"
+                                className="inline-flex items-center gap-1 font-semibold text-sky-300 transition hover:text-amber-300"
                               >
                                 <ExternalLink className="h-3 w-3" />
                                 විවෘත කරන්න
@@ -1252,7 +1259,7 @@ export function AdminDashboardClient({
             {selectedLivePaperId && (
               <div className="grid grid-cols-1 gap-6 border-t border-border pt-6 lg:grid-cols-12">
                 <Card className="p-5 lg:col-span-5">
-                  <h2 className="mb-1 text-lg font-extrabold text-primary">
+                  <h2 className="mb-1 text-lg font-extrabold text-white">
                     MCQ ප්‍රශ්නයක් එක් කරන්න
                   </h2>
                   <p className="mb-4 text-xs text-muted-foreground">
@@ -1289,7 +1296,7 @@ export function AdminDashboardClient({
                           name="correctOption"
                           checked={qCorrect === idx}
                           onChange={() => setQCorrect(idx)}
-                          className="h-4 w-4 accent-[#ea580c]"
+                          className="h-4 w-4 accent-[#f59e0b]"
                           title={`නිවැරදි පිළිතුර ${opt.label}`}
                         />
                         <Input
@@ -1327,7 +1334,7 @@ export function AdminDashboardClient({
                 </Card>
 
                 <div className="space-y-3 lg:col-span-7">
-                  <h3 className="text-base font-extrabold text-primary">
+                  <h3 className="text-base font-extrabold text-white">
                     මෙම පත්‍රයේ ප්‍රශ්න (
                     {
                       questions.filter(
@@ -1358,8 +1365,8 @@ export function AdminDashboardClient({
                                     key={oIdx}
                                     className={`rounded-lg border px-2.5 py-1.5 text-xs ${
                                       oIdx === q.correct_option
-                                        ? "border-emerald-400 bg-emerald-50 font-bold text-emerald-900"
-                                        : "border-border bg-white text-muted-foreground"
+                                        ? "border-emerald-400/60 bg-emerald-400/15 font-bold text-emerald-200"
+                                        : "border-white/10 bg-[#0a1326] text-slate-300"
                                     }`}
                                   >
                                     {OPTION_LETTERS[oIdx]}. {opt}
@@ -1392,15 +1399,15 @@ export function AdminDashboardClient({
 
         {/* STUDENTS TAB */}
         {tab === "students" && (
-          <Card className="p-5">
+          <Card key="admin-students" className="animate-fade-up p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-extrabold text-primary">
+              <h2 className="text-lg font-extrabold text-white">
                 ලියාපදිංචි සිසුන් ({visibleStudents.length})
               </h2>
               <select
                 value={studentYearFilter}
                 onChange={(e) => setStudentYearFilter(e.target.value)}
-                className="h-10 rounded-xl border border-input bg-white px-3 text-sm font-semibold"
+                className="h-10 rounded-xl border border-input bg-[#0a1326] px-3 text-sm font-semibold text-foreground focus-visible:border-sky-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/20"
               >
                 <option value="all">සියලුම O/L වර්ෂ</option>
                 <option value="2026">2026 O/L</option>
@@ -1430,17 +1437,37 @@ export function AdminDashboardClient({
                       const studentMarksCount = allMarks.filter(
                         (m) => m.user_id === student.id
                       ).length;
+                      const studentPayments = allPayments.filter(
+                        (p) => p.user_id === student.id
+                      );
+                      const paidCount = studentPayments.filter(
+                        (p) => p.status === "paid"
+                      ).length;
+                      const pendingCount = studentPayments.filter(
+                        (p) => p.status === "pending"
+                      ).length;
                       return (
                         <tr
                           key={student.id}
                           onClick={() => setSelectedStudent(student)}
-                          className="border-b border-border/60 transition last:border-0 hover:bg-[#fffaf5] cursor-pointer"
+                          className="border-b border-white/[0.06] transition last:border-0 hover:bg-white/[0.04] cursor-pointer"
                         >
-                          <td className="py-3 pr-4 font-semibold text-primary">
+                          <td className="py-3 pr-4 font-semibold text-slate-100">
                             {student.full_name}
                             {studentMarksCount > 0 && (
-                              <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                              <span className="ml-2 rounded-full border border-sky-400/25 bg-sky-400/12 px-2 py-0.5 text-[10px] font-bold text-sky-300">
                                 පරීක්ෂණ {studentMarksCount}
+                              </span>
+                            )}
+                            {studentPayments.length > 0 && (
+                              <span
+                                className={`ml-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                                  pendingCount > 0
+                                    ? "border-amber-400/25 bg-amber-400/12 text-amber-300"
+                                    : "border-emerald-400/25 bg-emerald-500/12 text-emerald-300"
+                                }`}
+                              >
+                                Fees {paidCount}/12
                               </span>
                             )}
                           </td>
@@ -1448,7 +1475,7 @@ export function AdminDashboardClient({
                             {formatMobileDisplay(student.mobile_number)}
                           </td>
                           <td className="py-3 pr-4">
-                            <Badge tone="orange">{student.ol_year}</Badge>
+                            <Badge tone="gold">{student.ol_year}</Badge>
                           </td>
                           <td className="py-3 pr-4">
                             {student.is_active ? (
@@ -1468,6 +1495,14 @@ export function AdminDashboardClient({
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="inline-flex items-center justify-end gap-2">
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setSelectedFeeStudent(student)}
+                              >
+                                <CreditCard className="h-3.5 w-3.5 text-emerald-300" />
+                                ගාස්තු
+                              </Button>
                               <Button
                                 variant="secondary"
                                 size="sm"
@@ -1508,6 +1543,29 @@ export function AdminDashboardClient({
         onMarkAdded={(mark) => setAllMarks((prev) => [mark, ...prev])}
         onMarkDeleted={(markId) =>
           setAllMarks((prev) => prev.filter((m) => m.id !== markId))
+        }
+      />
+
+      <StudentFeesDialog
+        student={selectedFeeStudent}
+        payments={
+          selectedFeeStudent
+            ? allPayments.filter((p) => p.user_id === selectedFeeStudent.id)
+            : []
+        }
+        isDemoMode={isDemoMode}
+        onClose={() => setSelectedFeeStudent(null)}
+        onPaymentSaved={(saved) =>
+          setAllPayments((prev) => {
+            const idx = prev.findIndex(
+              (p) =>
+                p.user_id === saved.user_id && p.month_key === saved.month_key
+            );
+            if (idx === -1) return [...prev, saved];
+            const next = [...prev];
+            next[idx] = saved;
+            return next;
+          })
         }
       />
     </div>

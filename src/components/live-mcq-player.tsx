@@ -80,9 +80,9 @@ export function LiveMcqPlayer({
 
   if (questions.length === 0) {
     return (
-      <Card className="mx-auto max-w-2xl p-8 text-center">
-        <h1 className="text-xl font-extrabold text-primary">{paper.title_si}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+      <Card className="animate-scale-in mx-auto max-w-2xl p-8 text-center">
+        <h1 className="text-xl font-extrabold text-white">{paper.title_si}</h1>
+        <p className="mt-2 text-sm text-slate-400">
           මෙම සජීවී ප්‍රශ්න පත්‍රයට තවමත් ප්‍රශ්න එක් කර නොමැත.
         </p>
         <Button asChild variant="outline" className="mt-6">
@@ -97,33 +97,33 @@ export function LiveMcqPlayer({
 
   if (!started) {
     return (
-      <Card className="mx-auto max-w-2xl border-primary/15 bg-white p-6 text-center shadow-lg sm:p-10">
-        <Badge tone="orange" className="mb-3">
+      <Card className="animate-scale-in mx-auto max-w-2xl border-sky-400/20 bg-gradient-to-b from-[#102040] to-[#0b152a] p-6 text-center shadow-2xl shadow-black/45 sm:p-10">
+        <Badge tone="gold" className="mb-3">
           Live MCQ Paper
         </Badge>
-        <h1 className="text-2xl font-extrabold text-primary sm:text-3xl">
+        <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
           {paper.title_si}
         </h1>
         {paper.description_si && (
-          <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground sm:text-base">
+          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-400 sm:text-base">
             {paper.description_si}
           </p>
         )}
 
         <div className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-border bg-secondary/50 p-4">
-            <p className="text-2xl font-extrabold text-primary">
+          <div className="rounded-2xl border border-white/10 bg-[#081226]/80 p-4">
+            <p className="text-2xl font-extrabold text-sky-300">
               {questions.length}
             </p>
-            <p className="text-xs font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-slate-400">
               මුළු ප්‍රශ්න ගණන
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-secondary/50 p-4">
-            <p className="text-2xl font-extrabold text-accent">
+          <div className="rounded-2xl border border-white/10 bg-[#081226]/80 p-4">
+            <p className="text-2xl font-extrabold text-amber-300">
               {paper.time_limit_minutes}
             </p>
-            <p className="text-xs font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-slate-400">
               කාලය (මිනිත්තු)
             </p>
           </div>
@@ -156,42 +156,43 @@ export function LiveMcqPlayer({
         : "තව පුහුණු වෙමු";
 
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
-        <Card className="overflow-hidden border-primary/15 bg-gradient-to-br from-primary via-[#9a1b1b] to-accent p-6 text-center text-white shadow-xl sm:p-8">
-          <Award className="mx-auto mb-2 h-10 w-10 text-orange-200" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-orange-100">
-            ප්‍රතිඵල සාරාංශය
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">
-            {gradeLabel}
-          </h1>
-          <p className="mt-3 text-4xl font-extrabold">
-            {score} / {questions.length}
-            <span className="ml-2 text-xl font-bold text-orange-100">
-              ({percentage}%)
-            </span>
-          </p>
+      <div className="animate-fade-up mx-auto max-w-3xl space-y-6">
+        <Card className="relative overflow-hidden border-sky-400/30 bg-gradient-to-br from-[#0e224b] via-[#133270] to-[#0a1a3b] p-6 text-center text-white shadow-2xl sm:p-8">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-12 -left-12 h-44 w-44 rounded-full bg-sky-400/20 blur-3xl" />
 
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button variant="secondary" onClick={handleRetry}>
-              <RotateCcw className="h-4 w-4" />
-              නැවත උත්සාහ කරන්න
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-white/40 bg-white/10 text-white hover:bg-white/20"
-            >
-              <Link href="/#papers">
-                <ArrowLeft className="h-4 w-4" />
-                ප්‍රශ්න පත්‍ර වෙත යන්න
-              </Link>
-            </Button>
+          <div className="relative">
+            <Award className="mx-auto mb-2 h-11 w-11 text-amber-300" />
+            <p className="text-xs font-semibold uppercase tracking-wider text-sky-200">
+              ප්‍රතිඵල සාරාංශය
+            </p>
+            <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">
+              {gradeLabel}
+            </h1>
+            <p className="mt-3 text-4xl font-extrabold text-amber-300">
+              {score} / {questions.length}
+              <span className="ml-2 text-xl font-bold text-sky-200">
+                ({percentage}%)
+              </span>
+            </p>
+
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button variant="accent" onClick={handleRetry}>
+                <RotateCcw className="h-4 w-4" />
+                නැවත උත්සාහ කරන්න
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/#papers">
+                  <ArrowLeft className="h-4 w-4" />
+                  ප්‍රශ්න පත්‍ර වෙත යන්න
+                </Link>
+              </Button>
+            </div>
           </div>
         </Card>
 
         <div className="space-y-4">
-          <h2 className="text-lg font-extrabold text-primary">
+          <h2 className="text-lg font-extrabold text-white">
             පිළිතුරු සමාලෝචනය
           </h2>
           {questions.map((q, idx) => {
@@ -201,30 +202,33 @@ export function LiveMcqPlayer({
               <Card
                 key={q.id}
                 className={`border p-5 ${
-                  isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-red-200 bg-red-50/40"
+                  isCorrect
+                    ? "border-emerald-400/30 bg-emerald-500/[0.06]"
+                    : "border-rose-400/30 bg-rose-500/[0.06]"
                 }`}
               >
                 <div className="flex items-start gap-2.5">
                   {isCorrect ? (
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
                   ) : (
-                    <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+                    <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-foreground sm:text-base">
+                    <p className="text-sm font-bold text-slate-100 sm:text-base">
                       {idx + 1}. {q.question_text}
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {q.options.map((opt, oIdx) => {
                         const isAnswer = oIdx === q.correct_option;
                         const isUserPick = oIdx === picked;
-                        let style = "border-border bg-white text-foreground/80";
+                        let style =
+                          "border-white/10 bg-[#0b152a] text-slate-300";
                         if (isAnswer) {
                           style =
-                            "border-emerald-400 bg-emerald-100 font-bold text-emerald-900";
+                            "border-emerald-400/60 bg-emerald-400/15 font-bold text-emerald-200";
                         } else if (isUserPick && !isAnswer) {
                           style =
-                            "border-red-400 bg-red-100 font-semibold text-red-900";
+                            "border-rose-400/60 bg-rose-500/15 font-semibold text-rose-200";
                         }
                         return (
                           <div
@@ -240,8 +244,8 @@ export function LiveMcqPlayer({
                       })}
                     </div>
                     {q.explanation_si && (
-                      <p className="mt-3 rounded-xl bg-white/80 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                        <strong className="text-primary">විසඳුම:</strong>{" "}
+                      <p className="mt-3 rounded-xl border border-white/10 bg-[#081226]/80 px-3 py-2 text-xs leading-relaxed text-slate-300">
+                        <strong className="text-sky-300">විසඳුම:</strong>{" "}
                         {q.explanation_si}
                       </p>
                     )}
@@ -256,26 +260,26 @@ export function LiveMcqPlayer({
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="animate-fade-in mx-auto max-w-3xl space-y-5">
       {/* Top Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-white p-4 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-lg shadow-black/25">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground">
+          <p className="text-xs font-semibold text-slate-400">
             {paper.title_si}
           </p>
-          <p className="text-sm font-extrabold text-primary">
+          <p className="text-sm font-extrabold text-white">
             ප්‍රශ්නය {currentIdx + 1} / {questions.length}{" "}
-            <span className="font-medium text-muted-foreground">
+            <span className="font-medium text-sky-300">
               (පිළිතුරු {answeredCount})
             </span>
           </p>
         </div>
 
         <div
-          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-sm font-extrabold ${
             secondsLeft <= 60
-              ? "bg-red-100 text-red-700"
-              : "bg-secondary text-primary"
+              ? "animate-pulse border-rose-400/50 bg-rose-500/15 text-rose-300"
+              : "border-sky-400/30 bg-sky-400/10 text-sky-200"
           }`}
         >
           <Clock className="h-4 w-4" />
@@ -293,12 +297,12 @@ export function LiveMcqPlayer({
               key={q.id}
               type="button"
               onClick={() => setCurrentIdx(idx)}
-              className={`h-9 w-9 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              className={`h-9 w-9 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                 isCurrent
-                  ? "bg-primary text-white shadow-sm"
+                  ? "bg-gradient-to-br from-blue-500 to-sky-400 text-[#060c1a] shadow-md shadow-sky-500/30"
                   : isAnswered
-                  ? "bg-accent/20 text-accent ring-1 ring-accent/40"
-                  : "border border-border bg-white text-muted-foreground hover:bg-secondary/60"
+                  ? "border border-amber-400/45 bg-amber-400/15 text-amber-300"
+                  : "border border-border bg-card text-slate-400 hover:border-sky-400/40 hover:text-white"
               }`}
             >
               {idx + 1}
@@ -308,8 +312,11 @@ export function LiveMcqPlayer({
       </div>
 
       {/* Active Question Card */}
-      <Card className="border-primary/15 bg-white p-6 shadow-md sm:p-8">
-        <p className="text-lg font-extrabold leading-relaxed text-foreground sm:text-xl">
+      <Card
+        key={currentQ.id}
+        className="animate-fade-up border-sky-400/20 bg-gradient-to-b from-[#10203e] to-[#0c162b] p-6 shadow-xl shadow-black/35 sm:p-8"
+      >
+        <p className="text-lg font-extrabold leading-relaxed text-white sm:text-xl">
           {currentIdx + 1}. {currentQ.question_text}
         </p>
 
@@ -321,17 +328,17 @@ export function LiveMcqPlayer({
                 key={oIdx}
                 type="button"
                 onClick={() => selectOption(currentQ.id, oIdx)}
-                className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left text-sm font-semibold transition cursor-pointer sm:text-base ${
+                className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left text-sm font-semibold transition-all duration-200 cursor-pointer sm:text-base ${
                   selected
-                    ? "border-accent bg-accent/10 text-primary ring-2 ring-accent/30"
-                    : "border-border bg-white text-foreground hover:border-accent/50 hover:bg-secondary/40"
+                    ? "border-amber-400/70 bg-amber-400/12 text-white ring-2 ring-amber-400/25 shadow-md shadow-amber-500/10"
+                    : "border-white/10 bg-[#0a1326] text-slate-200 hover:border-sky-400/45 hover:bg-[#11203d]"
                 }`}
               >
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold transition ${
                     selected
-                      ? "bg-accent text-white"
-                      : "bg-secondary text-primary"
+                      ? "bg-amber-400 text-[#071124]"
+                      : "bg-[#162749] text-sky-300"
                   }`}
                 >
                   {OPTION_LETTERS[oIdx]}
@@ -372,7 +379,7 @@ export function LiveMcqPlayer({
       </Card>
 
       {answeredCount === questions.length && currentIdx < questions.length - 1 && (
-        <div className="text-center">
+        <div className="animate-fade-up text-center">
           <Button variant="accent" size="lg" onClick={() => setSubmitted(true)}>
             <Send className="h-4 w-4" />
             සියලු ප්‍රශ්න අවසන් — පිළිතුරු යවන්න

@@ -57,42 +57,42 @@ export function OlCountdown({ olYear }: { olYear: OlYear }) {
       : "ඔබේ විභාග සූදානමට සුබ පැතුම්!";
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary via-[#9a1b1b] to-accent p-5 text-white shadow-lg sm:p-6">
-      <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-orange-300/20 blur-2xl" />
+    <div className="animate-fade-up relative overflow-hidden rounded-3xl border border-sky-400/25 bg-gradient-to-br from-[#0e2046] via-[#122e66] to-[#0a1836] p-5 text-white shadow-xl shadow-black/40 sm:p-6">
+      <div className="animate-pulse-glow pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-sky-400/20 blur-3xl" />
+      <div className="animate-pulse-glow delay-300 pointer-events-none absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-amber-400/15 blur-3xl" />
 
       <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
-            <Target className="h-3.5 w-3.5 text-orange-200" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/12 px-3 py-1 text-xs font-semibold text-sky-200 backdrop-blur-xs">
+            <Target className="h-3.5 w-3.5 text-amber-300" />
             {olYear} O/L ගණිතය විභාගයට ඉතිරි කාලය
           </div>
-          <p className="flex items-center gap-1.5 text-xs text-orange-100">
-            <CalendarDays className="h-3.5 w-3.5" />
+          <p className="flex items-center gap-1.5 text-xs text-slate-300">
+            <CalendarDays className="h-3.5 w-3.5 text-sky-400" />
             ඉලක්කගත දිනය: <span className="font-bold text-white">{target.label_si}</span>
           </p>
-          <p className="flex items-center gap-1.5 pt-1 text-xs font-medium text-orange-50/95">
-            <Flame className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+          <p className="flex items-center gap-1.5 pt-1 text-xs font-medium text-amber-200/95">
+            <Flame className="h-3.5 w-3.5 shrink-0 text-amber-400" />
             {urgencyNote}
           </p>
         </div>
 
         {timeLeft?.expired ? (
-          <div className="rounded-2xl bg-white/15 px-5 py-3 text-center backdrop-blur-xs">
-            <p className="text-lg font-extrabold">විභාග දිනය උදා වී ඇත!</p>
-            <p className="text-xs text-orange-100">ඔබට විශිෂ්ට ජයග්‍රහණයක්!</p>
+          <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-5 py-3 text-center backdrop-blur-xs">
+            <p className="text-lg font-extrabold text-amber-300">විභාග දිනය උදා වී ඇත!</p>
+            <p className="text-xs text-slate-200">ඔබට විශිෂ්ට ජයග්‍රහණයක්!</p>
           </div>
         ) : (
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             {boxes.map((box) => (
               <div
                 key={box.label}
-                className="min-w-[64px] rounded-2xl border border-white/20 bg-white/15 px-2.5 py-2.5 text-center backdrop-blur-xs sm:min-w-[78px] sm:px-3 sm:py-3"
+                className="min-w-[64px] rounded-2xl border border-white/15 bg-[#071124]/65 px-2.5 py-2.5 text-center backdrop-blur-md transition hover:border-sky-400/45 sm:min-w-[80px] sm:px-3 sm:py-3"
               >
-                <p className="font-mono text-2xl font-extrabold leading-none tracking-tight sm:text-3xl">
+                <p className="font-mono text-2xl font-extrabold leading-none tracking-tight text-amber-300 sm:text-3xl">
                   {box.value}
                 </p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-orange-100 sm:text-[11px]">
+                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-sky-200/85 sm:text-[11px]">
                   {box.label}
                 </p>
               </div>
