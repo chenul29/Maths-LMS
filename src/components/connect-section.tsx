@@ -4,6 +4,7 @@ import { ArrowUpRight, MessageCircle, Radio, Send } from "lucide-react";
 import type { CommunityGroupItem, SocialLinkItem } from "@/lib/site-config";
 import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/reveal";
+import { useLanguage } from "@/lib/i18n";
 
 function YouTubeIcon({ className }: { className?: string }) {
   return (
@@ -67,6 +68,8 @@ export function ConnectSection({
   groups: CommunityGroupItem[];
   whatsappBase: string;
 }) {
+  const { t } = useLanguage();
+
   return (
     <section
       id="connect"
@@ -122,7 +125,7 @@ export function ConnectSection({
                   </div>
                   <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300 backdrop-blur-md">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    සමූහ සක්‍රීයයි
+                    {t.connect.activeStatus}
                   </span>
                 </div>
               </div>
@@ -133,14 +136,15 @@ export function ConnectSection({
           <Reveal direction="right" delay={100} className="lg:col-span-7">
             <Badge tone="sky" className="mb-3.5">
               <Radio className="h-3.5 w-3.5" />
-              Connect With Us
+              {t.connect.badge}
             </Badge>
 
             <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-              අප සමඟ <span className="text-gradient-navy">සම්බන්ධ වන්න</span>
+              {t.connect.headingStart}
+              <span className="text-gradient-navy">{t.connect.headingHighlight}</span>
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              අපගේ සමාජ මාධ්‍ය නාලිකා follow කරන්න සහ O/L ගණිත යාවත්කාලීන කිරීම් ලබා ගැනීමට WhatsApp සමූහයට එකතු වන්න.
+              {t.connect.description}
             </p>
 
             {/* Stacked Social Media Bars */}
@@ -168,7 +172,7 @@ export function ConnectSection({
                       <ArrowUpRight className="h-5 w-5 shrink-0 text-slate-400 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
                     ) : (
                       <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                        ළඟදීම
+                        {t.connect.comingSoon}
                       </span>
                     )}
                   </>
@@ -199,7 +203,7 @@ export function ConnectSection({
             <div className="mt-8">
               <div className="mb-3.5 flex items-center gap-3">
                 <h3 className="text-sm font-extrabold tracking-tight text-white sm:text-base">
-                  WhatsApp Community
+                  {t.connect.whatsappCommunityHeading}
                 </h3>
                 <span className="h-px flex-1 bg-gradient-to-r from-emerald-400/30 to-transparent" />
               </div>
@@ -208,10 +212,14 @@ export function ConnectSection({
                 {groups.map((group) => {
                   const isTelegram = group.platform === "telegram";
                   const fallbackHref = `${whatsappBase}?text=${encodeURIComponent(
-                    `ආයුබෝවන්, ${group.title} (${group.platform === "telegram" ? "Telegram" : "WhatsApp"}) සමූහයට එකතු වීමට link එක ලබා දෙන්න.`
+                    t.connect.whatsappFallbackMessage(
+                      group.title,
+                      group.platform === "telegram" ? "Telegram" : "WhatsApp"
+                    )
                   )}`;
                   const targetHref = group.href || fallbackHref;
                   const isFeatured = groups.length === 1;
+                  const batchText = t.connect.groupBatch[group.id] ?? group.batch;
 
                   return (
                     <a
@@ -251,12 +259,12 @@ export function ConnectSection({
                             isTelegram ? "text-sky-300/85" : "text-emerald-300/90"
                           }`}
                         >
-                          {group.batch}
+                          {batchText}
                         </p>
                       </div>
                       {isFeatured ? (
                         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/15 px-3.5 py-1.5 text-xs font-bold text-emerald-200 transition-colors group-hover:bg-emerald-400 group-hover:text-[#04130d]">
-                          එකතු වන්න
+                          {t.connect.joinBtn}
                           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                         </span>
                       ) : (

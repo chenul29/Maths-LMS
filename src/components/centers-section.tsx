@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Reveal } from "@/components/reveal";
+import { useLanguage } from "@/lib/i18n";
 
 export function CentersSection({
   centers,
@@ -25,11 +26,32 @@ export function CentersSection({
   centers: ClassCenter[];
   whatsappBase: string;
 }) {
+  const { t } = useLanguage();
   const [selectedCenter, setSelectedCenter] = useState<ClassCenter | null>(null);
+
+  const getCenterName = (center: ClassCenter) =>
+    t.centers.items[center.id]?.name ?? center.name;
+
+  const getCenterSubtitle = (center: ClassCenter) =>
+    t.centers.items[center.id]?.subtitle ?? center.subtitle;
+
+  const getCenterNote = (center: ClassCenter) =>
+    t.centers.items[center.id]?.note ?? center.note;
+
+  const getSlotGrade = (center: ClassCenter, grade: string) =>
+    t.centers.items[center.id]?.grades[grade] ?? grade;
+
+  const getSlotDay = (center: ClassCenter, day: string) =>
+    t.centers.items[center.id]?.days[day] ?? day;
+
+  const getSlotTime = (center: ClassCenter, time: string) =>
+    time === "වේලාව තහවුරු කර ගන්න"
+      ? t.centers.items[center.id]?.timeConfirm ?? time
+      : time;
 
   const whatsappHref = selectedCenter
     ? `${whatsappBase}?text=${encodeURIComponent(
-        `ආයුබෝවන්, ${selectedCenter.name} පන්ති කාලසටහන හා ලියාපදිංචි වීම පිළිබඳ විස්තර දැනගන්න කැමතියි.`
+        t.centers.whatsappMessage(getCenterName(selectedCenter))
       )}`
     : whatsappBase;
 
@@ -47,13 +69,13 @@ export function CentersSection({
           <div className="mb-10 text-center">
             <Badge tone="sky" className="mb-3">
               <MapPin className="h-3.5 w-3.5" />
-              Class Centers
+              {t.centers.badge}
             </Badge>
             <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              අපගේ මධ්‍යස්ථාන
+              {t.centers.title}
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400 sm:text-base">
-              ඔබට ආසන්නතම Logical Maths මධ්‍යස්ථානය තෝරා පන්ති කාලසටහන සහ ස්ථානය බලන්න.
+              {t.centers.subtitle}
             </p>
           </div>
         </Reveal>
@@ -93,16 +115,16 @@ export function CentersSection({
                   )}
 
                   <h3 className="text-lg font-extrabold tracking-tight text-white transition-colors group-hover:text-sky-300 sm:text-xl">
-                    {center.name}
+                    {getCenterName(center)}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
-                    {center.subtitle}
+                    {getCenterSubtitle(center)}
                   </p>
                 </div>
 
                 <span className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-sky-400/25 bg-sky-400/10 px-4 py-1.5 text-xs font-bold text-sky-300 transition-all group-hover:border-amber-400/45 group-hover:bg-amber-400/15 group-hover:text-amber-200">
                   <CalendarDays className="h-3.5 w-3.5" />
-                  කාලසටහන හා ස්ථානය
+                  {t.centers.ctaLabel}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </button>
@@ -120,8 +142,8 @@ export function CentersSection({
       >
         <DialogContent
           className="max-w-xl"
-          title={selectedCenter?.name}
-          description={selectedCenter?.subtitle}
+          title={selectedCenter ? getCenterName(selectedCenter) : undefined}
+          description={selectedCenter ? getCenterSubtitle(selectedCenter) : undefined}
         >
           {selectedCenter && (
             <div className="space-y-5">
@@ -145,7 +167,7 @@ export function CentersSection({
                 <div className="min-w-0 flex-1">
                   <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
                     <MapPin className="h-3.5 w-3.5" />
-                    {selectedCenter.isOnline ? "පන්ති පැවැත්වෙන ක්‍රමය" : "පන්ති ස්ථානය"}
+                    {selectedCenter.isOnline ? t.centers.onlineLabel : t.centers.locationLabel}
                   </p>
                   <p className="mt-0.5 text-sm font-bold text-white sm:text-base">
                     {selectedCenter.locationLabel}
@@ -157,7 +179,7 @@ export function CentersSection({
                       rel="noopener noreferrer"
                       className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-sky-300 transition hover:text-amber-300"
                     >
-                      Google Maps හි විවෘත කරන්න
+                      {t.centers.openMaps}
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
@@ -168,7 +190,7 @@ export function CentersSection({
               <div>
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-white">
                   <Clock className="h-4 w-4 text-sky-400" />
-                  පන්ති කාලසටහන (Class Timetable)
+                  {t.centers.timetableHeading}
                 </h3>
 
                 <div className="space-y-2.5">
@@ -180,7 +202,7 @@ export function CentersSection({
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge tone="gold" className="px-2.5 py-0.5 text-[11px]">
-                            {slot.grade}
+                            {getSlotGrade(selectedCenter, slot.grade)}
                           </Badge>
                           <span className="text-xs font-semibold text-sky-300">
                             {slot.type}
@@ -188,13 +210,13 @@ export function CentersSection({
                         </div>
                         <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-bold text-white">
                           <CalendarDays className="h-3.5 w-3.5 text-amber-300" />
-                          {slot.day}
+                          {getSlotDay(selectedCenter, slot.day)}
                         </p>
                       </div>
 
                       <div className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/20 bg-[#081226] px-3 py-1.5 text-xs font-semibold text-slate-200">
                         <Clock className="h-3.5 w-3.5 text-sky-400" />
-                        {slot.time}
+                        {getSlotTime(selectedCenter, slot.time)}
                       </div>
                     </div>
                   ))}
@@ -204,7 +226,7 @@ export function CentersSection({
               {/* Helper Note */}
               <div className="flex items-start gap-2 rounded-2xl border border-sky-400/20 bg-sky-400/[0.06] p-3 text-xs leading-relaxed text-slate-300">
                 <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-                <span>{selectedCenter.note}</span>
+                <span>{getCenterNote(selectedCenter)}</span>
               </div>
 
               {/* Action Buttons */}
@@ -212,7 +234,7 @@ export function CentersSection({
                 <Button asChild variant="accent" size="sm" className="flex-1">
                   <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4" />
-                    WhatsApp විමසීමක්
+                    {t.centers.whatsappBtn}
                   </a>
                 </Button>
                 <Button asChild variant="outline" size="sm">

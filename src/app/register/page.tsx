@@ -18,8 +18,10 @@ import {
   createSupabaseBrowserClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
+import { useLanguage } from "@/lib/i18n";
 
 export default function RegisterPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -37,25 +39,23 @@ export default function RegisterPage() {
     setSuccess(null);
 
     if (fullName.trim().length < 2) {
-      setError("කරුණාකර ඔබගේ සම්පූර්ණ නම ඇතුළත් කරන්න.");
+      setError(t.auth.invalidFullName);
       return;
     }
 
     if (!isValidSriLankanMobile(mobile)) {
-      setError("කරුණාකර නිවැරදි ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න (උදා: 0771234567).");
+      setError(t.auth.invalidMobileExample);
       return;
     }
 
     if (password.length < 6) {
-      setError("මුරපදය අවම වශයෙන් අකුරු හෝ ඉලක්කම් 6ක් විය යුතුය.");
+      setError(t.auth.weakPassword);
       return;
     }
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setError(
-        "Supabase API යතුරු තවමත් සම්බන්ධ කර නොමැත. .env.local ගොනුවට Supabase URL සහ Anon Key එක් කරන්න."
-      );
+      setError(t.auth.supabaseMissingError);
       return;
     }
 
@@ -79,15 +79,11 @@ export default function RegisterPage() {
       if (signUpError) {
         const msg = signUpError.message.toLowerCase();
         if (msg.includes("already registered")) {
-          setError("මෙම ජංගම දුරකථන අංකය දැනටමත් ලියාපදිංචි කර ඇත. කරුණාකර පිවිසෙන්න.");
+          setError(t.auth.alreadyRegistered);
         } else if (msg.includes("rate limit")) {
-          setError(
-            "විද්‍යුත් තැපැල් සීමාව (rate limit) ඉක්මවා ඇත. Supabase Auth → Providers → Email හි 'Confirm email' අක්‍රීය කරන්න."
-          );
+          setError(t.auth.rateLimit);
         } else {
-          setError(
-            `ලියාපදිංචි වීමේදී ගැටලුවක් ඇතිවිය: ${signUpError.message}`
-          );
+          setError(`${t.auth.registerErrorPrefix}${signUpError.message}`);
         }
         return;
       }
@@ -120,9 +116,7 @@ export default function RegisterPage() {
             profiles: profileRes.error,
             students: studentRes.error,
           });
-          setError(
-            `ගිණුම සාදන ලද නමුත් දත්ත ගබඩාවට සුරැකීමේදී ගැටලුවක් ඇතිවිය: ${saveError?.message}`
-          );
+          setError(`${t.auth.saveRecordErrorPrefix}${saveError?.message}`);
           return;
         }
       }
@@ -131,9 +125,7 @@ export default function RegisterPage() {
         router.push("/dashboard");
         router.refresh();
       } else {
-        setSuccess(
-          "ඔබගේ ගිණුම සාර්ථකව සාදන ලදී! දැන් ජංගම දුරකථන අංකය සහ මුරපදය භාවිතා කර පිවිසෙන්න."
-        );
+        setSuccess(t.auth.registerSuccess);
       }
     } finally {
       setLoading(false);
@@ -142,21 +134,21 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      title="ශිෂ්‍ය ලියාපදිංචිය"
-      subtitle="නොමිලේ O/L ගණිත පාඩම් නැරඹීමට ඔබගේ ගිණුම සාදන්න"
+      title={t.auth.registerTitle}
+      subtitle={t.auth.registerSubtitle}
     >
       {!supabaseReady && (
         <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-relaxed text-amber-200">
-          Supabase සම්බන්ධතාවය තවමත් සකසා නොමැත. API යතුරු එක් කළ පසු ලියාපදිංචිය සක්‍රීය වේ.
+          {t.auth.supabaseMissingBanner}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="fullName">සම්පූර්ණ නම</Label>
+          <Label htmlFor="fullName">{t.auth.fullNameLabel}</Label>
           <Input
             id="fullName"
-            placeholder="උදා: කසුන් පෙරේරා"
+            placeholder={t.auth.fullNamePlaceholder}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             autoComplete="name"
@@ -165,12 +157,12 @@ export default function RegisterPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="mobile">ජංගම දුරකථන අංකය</Label>
+          <Label htmlFor="mobile">{t.auth.mobileLabel}</Label>
           <Input
             id="mobile"
             type="tel"
             inputMode="numeric"
-            placeholder="0771234567"
+            placeholder={t.auth.mobilePlaceholder}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
             autoComplete="tel"
@@ -179,7 +171,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="olYear">O/L විභාග වර්ෂය</Label>
+          <Label htmlFor="olYear">{t.auth.olYearLabel}</Label>
           <select
             id="olYear"
             value={olYear}
@@ -190,18 +182,18 @@ export default function RegisterPage() {
           >
             {OL_YEAR_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t.auth.olYearLabels[opt.value as "2026" | "2027" | "2028"] ?? opt.label}
               </option>
             ))}
           </select>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="password">මුරපදය (අවම අකුරු 6)</Label>
+          <Label htmlFor="password">{t.auth.passwordRegisterLabel}</Label>
           <Input
             id="password"
             type="password"
-            placeholder="ඔබගේ මුරපදය සකසන්න"
+            placeholder={t.auth.passwordRegisterPlaceholder}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
@@ -233,21 +225,21 @@ export default function RegisterPage() {
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              ලියාපදිංචි වෙමින්...
+              {t.auth.registering}
             </>
           ) : (
             <>
               <UserPlus className="h-4 w-4" />
-              ගිණුම සාදන්න
+              {t.auth.registerBtn}
             </>
           )}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        දැනටමත් ගිණුමක් තිබේද?{" "}
+        {t.auth.hasAccount}{" "}
         <Link href="/login" className="font-bold text-sky-300 transition hover:text-amber-300">
-          පිවිසෙන්න
+          {t.auth.loginLink}
         </Link>
       </p>
     </AuthShell>

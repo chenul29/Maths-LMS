@@ -9,6 +9,7 @@ import {
 } from "@/lib/youtube";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Reveal } from "@/components/reveal";
+import { useLanguage } from "@/lib/i18n";
 
 function LessonThumbnail({
   youtubeUrl,
@@ -48,6 +49,7 @@ function LessonThumbnail({
 }
 
 export function QuickLearnGrid({ lessons }: { lessons: Lesson[] }) {
+  const { t } = useLanguage();
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const embedUrl = activeLesson
     ? getYouTubeEmbedUrl(activeLesson.youtube_url)
@@ -117,7 +119,7 @@ export function QuickLearnGrid({ lessons }: { lessons: Lesson[] }) {
             </div>
           ) : (
             <div className="rounded-xl border border-border bg-muted p-6 text-center text-sm text-muted-foreground">
-              මෙම වීඩියෝ සබැඳිය පූරණය කළ නොහැක.
+              {t.quickLearn.embedError}
             </div>
           )}
 
@@ -129,7 +131,7 @@ export function QuickLearnGrid({ lessons }: { lessons: Lesson[] }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-300 transition hover:text-amber-300"
               >
-                YouTube හි විවෘත කරන්න
+                {t.quickLearn.openOnYoutube}
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>

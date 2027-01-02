@@ -17,8 +17,10 @@ import {
   createSupabaseBrowserClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
+import { useLanguage } from "@/lib/i18n";
 
 export default function LoginPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
@@ -32,20 +34,18 @@ export default function LoginPage() {
     setError(null);
 
     if (!isValidSriLankanMobile(mobile)) {
-      setError("කරුණාකර නිවැරදි ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න.");
+      setError(t.auth.invalidMobile);
       return;
     }
 
     if (!password) {
-      setError("කරුණාකර ඔබගේ මුරපදය ඇතුළත් කරන්න.");
+      setError(t.auth.missingPassword);
       return;
     }
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setError(
-        "Supabase API යතුරු තවමත් සම්බන්ධ කර නොමැත. .env.local ගොනුවට Supabase URL සහ Anon Key එක් කරන්න."
-      );
+      setError(t.auth.supabaseMissingError);
       return;
     }
 
@@ -59,7 +59,7 @@ export default function LoginPage() {
         });
 
       if (signInError || !data.user) {
-        setError("දුරකථන අංකය හෝ මුරපදය වැරදියි. කරුණාකර නැවත පරීක්ෂා කරන්න.");
+        setError(t.auth.invalidCredentials);
         return;
       }
 
@@ -106,7 +106,7 @@ export default function LoginPage() {
 
       if (profile && !profile.is_active) {
         await supabase.auth.signOut();
-        setError("ඔබගේ ගිණුම තාවකාලිකව අක්‍රීය කර ඇත. කරුණාකර ගුරුතුමා අමතන්න.");
+        setError(t.auth.accountInactive);
         return;
       }
 
@@ -123,23 +123,23 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      title="ශිෂ්‍ය පිවිසුම"
-      subtitle="ඔබගේ ජංගම දුරකථන අංකය සහ මුරපදය යොදා පිවිසෙන්න"
+      title={t.auth.loginTitle}
+      subtitle={t.auth.loginSubtitle}
     >
       {!supabaseReady && (
         <div className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-relaxed text-amber-200">
-          Supabase සම්බන්ධතාවය තවමත් සකසා නොමැත. API යතුරු එක් කළ පසු පිවිසුම සක්‍රීය වේ.
+          {t.auth.supabaseMissingBanner}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="mobile">ජංගම දුරකථන අංකය</Label>
+          <Label htmlFor="mobile">{t.auth.mobileLabel}</Label>
           <Input
             id="mobile"
             type="tel"
             inputMode="numeric"
-            placeholder="0771234567"
+            placeholder={t.auth.mobilePlaceholder}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
             autoComplete="tel"
@@ -148,11 +148,11 @@ export default function LoginPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="password">මුරපදය</Label>
+          <Label htmlFor="password">{t.auth.passwordLabel}</Label>
           <Input
             id="password"
             type="password"
-            placeholder="ඔබගේ මුරපදය"
+            placeholder={t.auth.passwordPlaceholder}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
@@ -177,24 +177,24 @@ export default function LoginPage() {
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              පිවිසෙමින්...
+              {t.auth.loggingIn}
             </>
           ) : (
             <>
               <LogIn className="h-4 w-4" />
-              පිවිසෙන්න
+              {t.auth.loginBtn}
             </>
           )}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        තවමත් ගිණුමක් නැද්ද?{" "}
+        {t.auth.noAccount}{" "}
         <Link
           href="/register"
           className="font-bold text-amber-300 transition hover:text-sky-300"
         >
-          ලියාපදිංචි වන්න
+          {t.auth.registerLink}
         </Link>
       </p>
     </AuthShell>

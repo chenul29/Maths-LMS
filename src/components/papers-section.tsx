@@ -19,21 +19,7 @@ import type { LivePaperWithCount, Paper, PaperCategory } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-
-const PAPER_CATEGORY_LABELS: Record<PaperCategory | "all", string> = {
-  all: "සියල්ල",
-  past_paper: "පසුගිය විභාග",
-  model_paper: "ආදර්ශ පත්‍ර",
-  term_paper: "වාර විභාග",
-  tutorial: "නිබන්ධන",
-};
-
-const GRADE_BADGE_LABEL: Record<Paper["grade"], string> = {
-  all: "සියලු ශ්‍රේණි",
-  "11": "11 ශ්‍රේණිය (O/L)",
-  "10": "10 ශ්‍රේණිය",
-  "9": "9 ශ්‍රේණිය",
-};
+import { useLanguage } from "@/lib/i18n";
 
 export function PapersSection({
   papers,
@@ -42,6 +28,7 @@ export function PapersSection({
   papers: Paper[];
   livePapers: LivePaperWithCount[];
 }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"download" | "live">("download");
   const [categoryFilter, setCategoryFilter] = useState<PaperCategory | "all">(
     "all"
@@ -139,7 +126,7 @@ export function PapersSection({
           }`}
         >
           <Download className="h-4 w-4" />
-          ප්‍රශ්න පත්‍ර බාගත කිරීම ({papers.length})
+          {t.papers.downloadTab(papers.length)}
         </button>
 
         <button
@@ -152,7 +139,7 @@ export function PapersSection({
           }`}
         >
           <Sparkles className="h-4 w-4" />
-          සජීවී MCQ පත්‍ර ({livePapers.length})
+          {t.papers.liveTab(livePapers.length)}
         </button>
       </div>
 
@@ -176,7 +163,7 @@ export function PapersSection({
                     : "border border-border bg-card/70 text-slate-400 hover:border-white/20 hover:text-slate-100"
                 }`}
               >
-                {PAPER_CATEGORY_LABELS[cat]}
+                {t.papers.categories[cat]}
               </button>
             ))}
           </div>
@@ -185,7 +172,7 @@ export function PapersSection({
           {availableYears.length > 1 && (
             <div className="mb-5 flex items-center gap-1.5 overflow-x-auto pb-1">
               <span className="shrink-0 pr-1 text-[11px] font-bold text-slate-400">
-                වර්ෂය:
+                {t.papers.yearLabel}
               </span>
               <button
                 type="button"
@@ -196,7 +183,7 @@ export function PapersSection({
                     : "border border-border bg-card/70 text-slate-400 hover:text-white"
                 }`}
               >
-                සියල්ල
+                {t.papers.allYears}
               </button>
               {availableYears.map((yr) => (
                 <button
@@ -217,7 +204,7 @@ export function PapersSection({
 
           {filteredPapers.length === 0 ? (
             <Card className="p-8 text-center text-sm text-muted-foreground">
-              මෙම වර්ගයේ ප්‍රශ්න පත්‍ර තවමත් එක් කර නොමැත.
+              {t.papers.emptyDownload}
             </Card>
           ) : (
             <div className="relative">
@@ -225,12 +212,12 @@ export function PapersSection({
               {filteredPapers.length > 1 && (
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-slate-400">
-                    ප්‍රශ්න පත්‍ර{" "}
+                    {t.papers.paperLabel}{" "}
                     <span className="font-bold text-sky-300">
                       {activeSlide + 1} / {filteredPapers.length}
                     </span>
                     <span className="ml-2 hidden text-[11px] font-normal text-slate-500 sm:inline">
-                      ← පසෙකට ස්වයිප් කරන්න හෝ ඊතල භාවිතා කරන්න →
+                      {t.papers.carouselHint}
                     </span>
                   </p>
                   <div className="flex items-center gap-2">
@@ -238,7 +225,7 @@ export function PapersSection({
                       type="button"
                       onClick={() => scrollCarousel("prev")}
                       disabled={!canScrollLeft}
-                      aria-label="පෙර ප්‍රශ්න පත්‍ර"
+                      aria-label={t.papers.prevPaperAria}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-slate-200 shadow-xs transition hover:border-sky-400/60 hover:bg-secondary hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                     >
                       <ChevronLeft className="h-4.5 w-4.5" />
@@ -247,7 +234,7 @@ export function PapersSection({
                       type="button"
                       onClick={() => scrollCarousel("next")}
                       disabled={!canScrollRight}
-                      aria-label="ඊළඟ ප්‍රශ්න පත්‍ර"
+                      aria-label={t.papers.nextPaperAria}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-slate-200 shadow-xs transition hover:border-sky-400/60 hover:bg-secondary hover:text-sky-300 disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                     >
                       <ChevronRight className="h-4.5 w-4.5" />
@@ -270,9 +257,9 @@ export function PapersSection({
                     <div>
                       <div className="mb-3 flex flex-wrap items-center gap-2">
                         <Badge tone="gold">
-                          {PAPER_CATEGORY_LABELS[paper.category]}
+                          {t.papers.categories[paper.category]}
                         </Badge>
-                        <Badge tone="sky">{GRADE_BADGE_LABEL[paper.grade]}</Badge>
+                        <Badge tone="sky">{t.papers.grades[paper.grade]}</Badge>
                         {paper.year && (
                           <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-bold text-slate-300">
                             {paper.year}
@@ -298,7 +285,7 @@ export function PapersSection({
 
                       {paper.source_name && (
                         <p className="mt-3 flex items-center gap-1 text-[11px] text-slate-400">
-                          <span>මූලාශ්‍රය:</span>
+                          <span>{t.papers.sourceLabel}</span>
                           {paper.source_url ? (
                             <a
                               href={paper.source_url}
@@ -326,7 +313,7 @@ export function PapersSection({
                           rel="noopener noreferrer"
                         >
                           <Download className="h-4 w-4" />
-                          බාගත කරන්න
+                          {t.papers.downloadBtn}
                         </a>
                       </Button>
                       {paper.answer_url && (
@@ -337,7 +324,7 @@ export function PapersSection({
                             rel="noopener noreferrer"
                           >
                             <FileCheck2 className="h-4 w-4 text-emerald-400" />
-                            පිළිතුරු
+                            {t.papers.answersBtn}
                           </a>
                         </Button>
                       )}
@@ -353,7 +340,7 @@ export function PapersSection({
                     <button
                       key={paper.id}
                       type="button"
-                      aria-label={`පත්‍රය ${idx + 1}`}
+                      aria-label={t.papers.dotAria(idx + 1)}
                       onClick={() => {
                         const el = trackRef.current;
                         const child = el?.children[idx] as HTMLElement | undefined;
@@ -378,11 +365,11 @@ export function PapersSection({
 
           {hasPastPaperCredits && (
             <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#0b152a]/80 px-4 py-3 text-center text-xs leading-relaxed text-slate-400">
-              පසුගිය විභාග ප්‍රශ්න පත්‍ර හා ලකුණු ලබා දෙන පටිපාටිවල මුල් හිමිකම{" "}
+              {t.papers.pastPaperCreditBefore}
               <span className="font-semibold text-slate-200">
-                ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුව (Department of Examinations, Sri Lanka)
-              </span>{" "}
-              සතුය. බාගත කිරීමේ සබැඳි සපයා දෙනු ලබන්නේ{" "}
+                {t.papers.pastPaperCreditOwner}
+              </span>
+              {t.papers.pastPaperCreditMiddle}
               <a
                 href="https://pastpapers.wiki/o-l-mathematics-past-papers-and-answers-in-sinhala-medium-new/"
                 target="_blank"
@@ -390,8 +377,8 @@ export function PapersSection({
                 className="font-semibold text-sky-300 underline underline-offset-2 hover:text-amber-300"
               >
                 Past Papers WiKi
-              </a>{" "}
-              වෙබ් අඩවියට ස්තූතිපූර්වකවය.
+              </a>
+              {t.papers.pastPaperCreditAfter}
             </div>
           )}
         </div>
@@ -399,7 +386,7 @@ export function PapersSection({
         <div key="live-tab" className="animate-fade-in">
           {livePapers.length === 0 ? (
             <Card className="p-8 text-center text-sm text-muted-foreground">
-              සජීවී MCQ ප්‍රශ්න පත්‍ර තවමත් එක් කර නොමැත.
+              {t.papers.emptyLive}
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -414,7 +401,7 @@ export function PapersSection({
                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" />
                         Live MCQ
                       </Badge>
-                      <Badge tone="sky">{GRADE_BADGE_LABEL[lp.grade]}</Badge>
+                      <Badge tone="sky">{t.papers.grades[lp.grade]}</Badge>
                     </div>
 
                     <h3 className="text-lg font-extrabold leading-snug text-white">
@@ -429,11 +416,11 @@ export function PapersSection({
                     <div className="mt-4 flex items-center gap-4 text-xs font-semibold text-slate-300">
                       <span className="inline-flex items-center gap-1.5">
                         <HelpCircle className="h-4 w-4 text-amber-400" />
-                        ප්‍රශ්න {lp.question_count}
+                        {t.papers.questionsCount(lp.question_count)}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Clock className="h-4 w-4 text-sky-400" />
-                        මිනිත්තු {lp.time_limit_minutes}
+                        {t.papers.minutesCount(lp.time_limit_minutes)}
                       </span>
                     </div>
                   </div>
@@ -442,13 +429,13 @@ export function PapersSection({
                     {lp.question_count === 0 ? (
                       <Button variant="accent" className="w-full" disabled>
                         <PlayCircle className="h-4 w-4" />
-                        ප්‍රශ්න තවමත් එක් කර නැත
+                        {t.papers.noQuestionsYetBtn}
                       </Button>
                     ) : (
                       <Button asChild variant="accent" className="w-full">
                         <Link href={`/papers/${lp.id}`}>
                           <PlayCircle className="h-4 w-4" />
-                          දැන් ආරම්භ කරන්න
+                          {t.papers.startNowBtn}
                           <ArrowRight className="h-4 w-4" />
                         </Link>
                       </Button>

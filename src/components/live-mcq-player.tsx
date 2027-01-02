@@ -16,6 +16,7 @@ import type { LivePaper, McqQuestion } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useLanguage } from "@/lib/i18n";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 
@@ -33,6 +34,7 @@ export function LiveMcqPlayer({
   paper: LivePaper;
   questions: McqQuestion[];
 }) {
+  const { t } = useLanguage();
   const [started, setStarted] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -83,12 +85,12 @@ export function LiveMcqPlayer({
       <Card className="animate-scale-in mx-auto max-w-2xl p-8 text-center">
         <h1 className="text-xl font-extrabold text-white">{paper.title_si}</h1>
         <p className="mt-2 text-sm text-slate-400">
-          මෙම සජීවී ප්‍රශ්න පත්‍රයට තවමත් ප්‍රශ්න එක් කර නොමැත.
+          {t.mcq.emptyMessage}
         </p>
         <Button asChild variant="outline" className="mt-6">
           <Link href="/#papers">
             <ArrowLeft className="h-4 w-4" />
-            ප්‍රශ්න පත්‍ර වෙත ආපසු යන්න
+            {t.mcq.backToPapers}
           </Link>
         </Button>
       </Card>
@@ -116,7 +118,7 @@ export function LiveMcqPlayer({
               {questions.length}
             </p>
             <p className="text-xs font-semibold text-slate-400">
-              මුළු ප්‍රශ්න ගණන
+              {t.mcq.totalQuestions}
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#081226]/80 p-4">
@@ -124,20 +126,20 @@ export function LiveMcqPlayer({
               {paper.time_limit_minutes}
             </p>
             <p className="text-xs font-semibold text-slate-400">
-              කාලය (මිනිත්තු)
+              {t.mcq.timeMinutes}
             </p>
           </div>
         </div>
 
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
           <Button size="lg" variant="accent" onClick={() => setStarted(true)}>
-            පරීක්ෂණය ආරම්භ කරන්න
+            {t.mcq.startQuiz}
             <ArrowRight className="h-4 w-4" />
           </Button>
           <Button asChild size="lg" variant="outline">
             <Link href="/#papers">
               <ArrowLeft className="h-4 w-4" />
-              ආපසු යන්න
+              {t.mcq.goBack}
             </Link>
           </Button>
         </div>
@@ -148,12 +150,12 @@ export function LiveMcqPlayer({
   if (submitted) {
     const gradeLabel =
       percentage >= 75
-        ? "විශිෂ්ටයි! (A)"
+        ? t.mcq.gradeA
         : percentage >= 65
-        ? "ඉතා හොඳයි! (B)"
+        ? t.mcq.gradeB
         : percentage >= 50
-        ? "හොඳයි! (C)"
-        : "තව පුහුණු වෙමු";
+        ? t.mcq.gradeC
+        : t.mcq.gradePractice;
 
     return (
       <div className="animate-fade-up mx-auto max-w-3xl space-y-6">
@@ -164,7 +166,7 @@ export function LiveMcqPlayer({
           <div className="relative">
             <Award className="mx-auto mb-2 h-11 w-11 text-amber-300" />
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-200">
-              ප්‍රතිඵල සාරාංශය
+              {t.mcq.resultsSummary}
             </p>
             <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">
               {gradeLabel}
@@ -179,12 +181,12 @@ export function LiveMcqPlayer({
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button variant="accent" onClick={handleRetry}>
                 <RotateCcw className="h-4 w-4" />
-                නැවත උත්සාහ කරන්න
+                {t.mcq.retry}
               </Button>
               <Button asChild variant="outline">
                 <Link href="/#papers">
                   <ArrowLeft className="h-4 w-4" />
-                  ප්‍රශ්න පත්‍ර වෙත යන්න
+                  {t.mcq.goToPapers}
                 </Link>
               </Button>
             </div>
@@ -193,7 +195,7 @@ export function LiveMcqPlayer({
 
         <div className="space-y-4">
           <h2 className="text-lg font-extrabold text-white">
-            පිළිතුරු සමාලෝචනය
+            {t.mcq.answerReview}
           </h2>
           {questions.map((q, idx) => {
             const picked = answers[q.id];
@@ -245,7 +247,7 @@ export function LiveMcqPlayer({
                     </div>
                     {q.explanation_si && (
                       <p className="mt-3 rounded-xl border border-white/10 bg-[#081226]/80 px-3 py-2 text-xs leading-relaxed text-slate-300">
-                        <strong className="text-sky-300">විසඳුම:</strong>{" "}
+                        <strong className="text-sky-300">{t.mcq.solutionLabel}</strong>{" "}
                         {q.explanation_si}
                       </p>
                     )}
@@ -268,9 +270,9 @@ export function LiveMcqPlayer({
             {paper.title_si}
           </p>
           <p className="text-sm font-extrabold text-white">
-            ප්‍රශ්නය {currentIdx + 1} / {questions.length}{" "}
+            {t.mcq.questionProgress(currentIdx + 1, questions.length)}{" "}
             <span className="font-medium text-sky-300">
-              (පිළිතුරු {answeredCount})
+              {t.mcq.answeredCount(answeredCount)}
             </span>
           </p>
         </div>
@@ -356,7 +358,7 @@ export function LiveMcqPlayer({
             onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
           >
             <ArrowLeft className="h-4 w-4" />
-            පෙර ප්‍රශ්නය
+            {t.mcq.prevQuestion}
           </Button>
 
           {currentIdx < questions.length - 1 ? (
@@ -366,13 +368,13 @@ export function LiveMcqPlayer({
                 setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))
               }
             >
-              ඊළඟ ප්‍රශ්නය
+              {t.mcq.nextQuestion}
               <ArrowRight className="h-4 w-4" />
             </Button>
           ) : (
             <Button variant="accent" onClick={() => setSubmitted(true)}>
               <Send className="h-4 w-4" />
-              පිළිතුරු යවන්න
+              {t.mcq.submitAnswers}
             </Button>
           )}
         </div>
@@ -382,7 +384,7 @@ export function LiveMcqPlayer({
         <div className="animate-fade-up text-center">
           <Button variant="accent" size="lg" onClick={() => setSubmitted(true)}>
             <Send className="h-4 w-4" />
-            සියලු ප්‍රශ්න අවසන් — පිළිතුරු යවන්න
+            {t.mcq.allDoneSubmit}
           </Button>
         </div>
       )}
